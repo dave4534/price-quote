@@ -16,6 +16,10 @@ import {TextInput} from '@astryxdesign/core/TextInput';
 import {DOC_STATUS, formatDate, whatsappLink} from '../../shared/model.js';
 import {Confirm, ImageField, Loading, Metric, Modal, PageHeader, Panel} from '../components/ui.jsx';
 import {api, attempt, copy, download, navigate, upload, useData} from '../lib/app.js';
+import {FileTextIcon} from '@phosphor-icons/react/dist/csr/FileText';
+import {FilesIcon} from '@phosphor-icons/react/dist/csr/Files';
+import {PaperPlaneTiltIcon} from '@phosphor-icons/react/dist/csr/PaperPlaneTilt';
+import {SlidersIcon} from '@phosphor-icons/react/dist/csr/Sliders';
 
 const PdfPages = lazy(() => import('../components/PdfPages.jsx'));
 
@@ -130,7 +134,7 @@ export default function Documents() {
             />
           </VStack>
           {templates.length > 0 && (
-            <Panel title="תבניות מסמכים">
+            <Panel title="תבניות מסמכים" icon={FilesIcon}>
               {templates.map((t) => (
                 <HStack key={t.id} justify="between" gap={2}>
                   <Text>{t.title}</Text>
@@ -292,7 +296,7 @@ export function DocumentEditor({id}) {
 
       <fieldset className="plain" disabled={locked}>
         <VStack gap={4}>
-          <Panel title="מה שולחים?">
+          <Panel title="מה שולחים?" icon={FileTextIcon}>
             <SegmentedControl label="סוג המסמך" value={form.kind} onChange={set('kind')}>
               <SegmentedControlItem value="text" label="כתיבת מסמך" />
               <SegmentedControlItem value="pdf" label="העלאת PDF" />
@@ -322,7 +326,7 @@ export function DocumentEditor({id}) {
             )}
           </Panel>
 
-          <Panel title="למי שולחים?">
+          <Panel title="למי שולחים?" icon={PaperPlaneTiltIcon}>
             <Selector
               label="בחירה מאנשי הקשר"
               hasSearch
@@ -344,7 +348,7 @@ export function DocumentEditor({id}) {
             </Grid>
           </Panel>
 
-          <Panel title="הגדרות">
+          <Panel title="הגדרות" icon={SlidersIcon}>
             <CheckboxInput label="הנמען חותם דיגיטלית" value={form.requireSignature} onChange={set('requireSignature')} />
             <Grid columns={{minWidth: 220}} gap={3}>
               <DateInput label="תאריך יעד לחתימה" hasClear value={form.dueDate || undefined} onChange={(v) => set('dueDate')(v || '')} />

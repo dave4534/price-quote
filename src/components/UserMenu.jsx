@@ -1,5 +1,4 @@
 import React, {useRef} from 'react';
-import {Avatar} from '@astryxdesign/core/Avatar';
 import {DropdownMenu} from '@astryxdesign/core/DropdownMenu';
 import {HStack, VStack} from '@astryxdesign/core/Layout';
 import {Text} from '@astryxdesign/core/Text';
@@ -8,6 +7,7 @@ import {ImageIcon} from '@phosphor-icons/react/dist/csr/Image';
 import {SignOutIcon} from '@phosphor-icons/react/dist/csr/SignOut';
 import {TrashIcon} from '@phosphor-icons/react/dist/csr/Trash';
 import {api, attempt, upload} from '../lib/app.js';
+import Avatar from './Avatar.jsx';
 
 const ROLE = {admin: 'מנהל', member: 'צוות'};
 

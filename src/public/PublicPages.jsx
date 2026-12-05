@@ -10,6 +10,7 @@ import {SignaturePad, textImage} from '../components/SignaturePad.jsx';
 import {Confirm, HtmlPreview, Loading, Modal, PageColumn, Panel} from '../components/ui.jsx';
 import {api, attempt, download} from '../lib/app.js';
 import CardView from './CardView.jsx';
+import {SignatureIcon} from '@phosphor-icons/react/dist/csr/Signature';
 
 const PdfPages = lazy(() => import('../components/PdfPages.jsx'));
 const FIELD_LABELS = {signature: 'חתימה', name: 'שם מלא', date: 'תאריך', idNumber: 'ת.ז', text: 'טקסט'};
@@ -19,7 +20,7 @@ function SignForm({defaultName, onSign, busy}) {
   const [signature, setSignature] = useState('');
   const [agreed, setAgreed] = useState(false);
   return (
-    <Panel title="אישור וחתימה">
+    <Panel title="אישור וחתימה" icon={SignatureIcon}>
       <TextInput label="שם מלא" value={name} onChange={setName} isRequired />
       <SignaturePad onChange={setSignature} />
       <CheckboxInput label="קראתי את המסמך ואני מאשר/ת את תוכנו ותנאיו" value={agreed} onChange={setAgreed} />

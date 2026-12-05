@@ -1,7 +1,8 @@
 /* Only what the design system does not provide: document previews, signing and the business card. */
 :root { color-scheme: light; }
-body { margin: 0; direction: rtl; background: var(--color-background-surface); }
-.page-root { min-height: 100dvh; background: var(--color-background-surface); }
+/* Surface hierarchy: grey page (body), white cards and white side nav. */
+body { margin: 0; direction: rtl; background: var(--color-background-body); }
+.page-root { min-height: 100dvh; background: var(--color-background-body); }
 .scroll-x { overflow-x: auto; }
 .scroll-x table { min-width: 42rem; }
 .row-link { cursor: pointer; }
@@ -78,3 +79,20 @@ body { margin: 0; direction: rtl; background: var(--color-background-surface); }
   flex: none;
   color: var(--color-text-secondary);
 }
+
+/* Avatar with an icon (section title badges): the lightest grey of the theme scale
+   (--color-background-muted) with a border two steps darker (--color-border-emphasized).
+   Same sizes as the Astryx Avatar so both read as one family. */
+.avatar-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: var(--radius-full);
+  background: var(--color-background-muted);
+  border: var(--border-width) solid var(--color-border-emphasized);
+}
+.avatar-icon[data-size='sm'] { inline-size: 1.5rem; block-size: 1.5rem; }
+.avatar-icon[data-size='lg'] { inline-size: 3rem; block-size: 3rem; }

@@ -3,6 +3,7 @@ import {VStack} from '@astryxdesign/core/Layout';
 import {Table} from '@astryxdesign/core/Table';
 import {Text} from '@astryxdesign/core/Text';
 import {PageHeader, Panel} from '../components/ui.jsx';
+import {CreditCardIcon} from '@phosphor-icons/react/dist/csr/CreditCard';
 
 const fees = [
   {kind: 'ויזה, מאסטרקארד, ישראכרט', fee: '1.20%'},
@@ -15,7 +16,7 @@ export default function Payments() {
   return (
     <VStack gap={4}>
       <PageHeader title="קבלת תשלומים" subtitle="מידע בלבד. סליקה עדיין לא מחוברת למערכת." />
-      <Panel title="Easy Card: חבילה ותמחור">
+      <Panel title="Easy Card: חבילה ותמחור" icon={CreditCardIcon}>
         <Text>דמי שימוש חודשיים: 35 ₪ לחודש, בתשלום ישירות ל־Easy Card. המחירים והעמלות אינם כוללים מע״מ.</Text>
         <Table
           data={fees}

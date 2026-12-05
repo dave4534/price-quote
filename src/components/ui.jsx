@@ -8,6 +8,7 @@ import {HStack, VStack} from '@astryxdesign/core/Layout';
 import {Spinner} from '@astryxdesign/core/Spinner';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {attempt, upload} from '../lib/app.js';
+import Avatar from './Avatar.jsx';
 
 export function PageHeader({title, subtitle, children}) {
   return (
@@ -23,16 +24,16 @@ export function PageHeader({title, subtitle, children}) {
   );
 }
 
-export const Panel = ({title, children, actions}) => (
+/** A titled card. `icon` (a Phosphor icon) sits in a circle at the start of the title so sections scan quickly. */
+export const Panel = ({title, icon, children, actions}) => (
   <Card padding={4}>
     <VStack gap={3}>
       {title && (
         <HStack justify="between" vAlign="center" wrap="wrap" gap={2}>
-          <Heading level={2} accessibilityLevel={2}>
-            <Text type="large" weight="semibold">
-              {title}
-            </Text>
-          </Heading>
+          <HStack gap={2} vAlign="center">
+            {icon && <Avatar icon={icon} size="md" />}
+            <Heading level={2}>{title}</Heading>
+          </HStack>
           {actions}
         </HStack>
       )}

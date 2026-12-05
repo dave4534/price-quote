@@ -9,6 +9,7 @@ import {Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {Confirm, Loading, Modal, PageHeader, Panel} from '../components/ui.jsx';
 import {api, attempt, notify, useData} from '../lib/app.js';
+import {KeyIcon} from '@phosphor-icons/react/dist/csr/Key';
 
 const ROLES = [
   {value: 'member', label: 'צוות'},
@@ -133,7 +134,7 @@ export default function Users({me}) {
           <Table data={users.data} columns={columns} idKey="id" emptyState={<Text>אין משתמשים.</Text>} />
         </VStack>
       )}
-      <Panel title="קודי הגיבוי שלי">
+      <Panel title="קודי הגיבוי שלי" icon={KeyIcon}>
         <Text color="secondary">אם איבדתם את קודי הגיבוי, צרו חדשים. הקודים הישנים יפסיקו לעבוד.</Text>
         <HStack gap={2} vAlign="end" wrap="wrap">
           <TextInput

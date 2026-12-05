@@ -11,6 +11,8 @@ import {formatDate, whatsappLink} from '../../shared/model.js';
 import {Confirm, ImageField, Loading, Metric, PageHeader, Panel} from '../components/ui.jsx';
 import {api, attempt, copy, navigate, useData} from '../lib/app.js';
 import CardView from '../public/CardView.jsx';
+import {ImagesIcon} from '@phosphor-icons/react/dist/csr/Images';
+import {StorefrontIcon} from '@phosphor-icons/react/dist/csr/Storefront';
 
 const cardUrl = (card) => `${window.location.origin}/card/${card.slug}`;
 const STAT_LABELS = {views: 'צפיות', call: 'חיוגים', whatsapp: 'WhatsApp', save: 'שמירות איש קשר', email: 'דוא״ל', website: 'כניסות לאתר'};
@@ -127,7 +129,7 @@ function CardForm({id, isNew, initial}) {
       )}
       <div className="editor">
         <VStack gap={4}>
-          <Panel title="פרטי העסק">
+          <Panel title="פרטי העסק" icon={StorefrontIcon}>
             <Grid columns={{minWidth: 220}} gap={3}>
               {field('name', 'שם העסק')}
               {field('slug', 'כתובת הכרטיס (אנגלית)', {placeholder: 'my-business'})}
@@ -145,7 +147,7 @@ function CardForm({id, isNew, initial}) {
             <TextArea label="שירותים" rows={4} value={form.services || ''} onChange={set('services')} />
             <TextArea label="אודות" rows={6} value={form.about || ''} onChange={set('about')} />
           </Panel>
-          <Panel title="תמונות">
+          <Panel title="תמונות" icon={ImagesIcon}>
             <ImageField label="לוגו" value={form.logoId} onChange={set('logoId')} />
             <ImageField label="תמונת נושא" value={form.coverId} onChange={set('coverId')} />
             <ImageField label="גלריה (עד 6)" max={6} value={form.galleryIds} onChange={set('galleryIds')} />

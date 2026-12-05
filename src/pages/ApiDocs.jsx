@@ -7,6 +7,11 @@ import {Table} from '@astryxdesign/core/Table';
 import {Text} from '@astryxdesign/core/Text';
 import {endpoints, webhookEvents} from '../../lib/openapi.js';
 import {PageHeader, Panel} from '../components/ui.jsx';
+import {BookOpenIcon} from '@phosphor-icons/react/dist/csr/BookOpen';
+import {CloudIcon} from '@phosphor-icons/react/dist/csr/Cloud';
+import {PlugsIcon} from '@phosphor-icons/react/dist/csr/Plugs';
+import {TerminalIcon} from '@phosphor-icons/react/dist/csr/Terminal';
+import {WebhooksLogoIcon} from '@phosphor-icons/react/dist/csr/WebhooksLogo';
 
 const base = window.location.origin;
 
@@ -87,7 +92,7 @@ export default function ApiDocs() {
         <Button label="קובץ OpenAPI" href="/api/openapi.json" target="_blank" />
       </PageHeader>
       <VStack gap={4} dir="ltr">
-        <Panel title="Basics">
+        <Panel title="Basics" icon={BookOpenIcon}>
           <Text>Base URL: {base}/api/v1</Text>
           <Text>
             Send the API key on every request as a header: Authorization: Bearer YOUR_API_KEY. Keep it in a Worker secret, never in code or
@@ -99,7 +104,7 @@ export default function ApiDocs() {
           </Text>
         </Panel>
         {groups.map((group) => (
-          <Panel key={group} title={group}>
+          <Panel key={group} title={group} icon={PlugsIcon}>
             <VStack className="scroll-x">
               <Table
                 idKey="key"
@@ -124,13 +129,13 @@ export default function ApiDocs() {
             </VStack>
           </Panel>
         ))}
-        <Panel title="Examples with curl">
+        <Panel title="Examples with curl" icon={TerminalIcon}>
           <Code>{examples.curl}</Code>
         </Panel>
-        <Panel title="Cloudflare Worker: create quotes">
+        <Panel title="Cloudflare Worker: create quotes" icon={CloudIcon}>
           <Code language="javascript">{examples.worker}</Code>
         </Panel>
-        <Panel title="Webhooks">
+        <Panel title="Webhooks" icon={WebhooksLogoIcon}>
           <Text>
             Set an https address in Settings. Each event is a POST with {'{event, sentAt, data}'} and the header X-QuoteDesk-Signature:
             sha256=HMAC of the raw body. Delivery is attempted once with a 4 second timeout, so reconcile important state with a GET.

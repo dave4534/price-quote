@@ -7,6 +7,10 @@ import {TextArea} from '@astryxdesign/core/TextArea';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {ImageField, Loading, PageHeader, Panel} from '../components/ui.jsx';
 import {api, attempt, useData} from '../lib/app.js';
+import {NotebookIcon} from '@phosphor-icons/react/dist/csr/Notebook';
+import {PaletteIcon} from '@phosphor-icons/react/dist/csr/Palette';
+import {StorefrontIcon} from '@phosphor-icons/react/dist/csr/Storefront';
+import {WebhooksLogoIcon} from '@phosphor-icons/react/dist/csr/WebhooksLogo';
 
 export default function Settings() {
   const settings = useData('v1/settings');
@@ -29,7 +33,7 @@ function SettingsForm({initial}) {
       <PageHeader title="הגדרות">
         <Button label="שמירת הגדרות" variant="primary" onClick={save} />
       </PageHeader>
-      <Panel title="העסק">
+      <Panel title="העסק" icon={StorefrontIcon}>
         <ImageField label="לוגו העסק" value={form.logoId} onChange={set('logoId')} />
         <Grid columns={{minWidth: 240}} gap={3}>
           {field('businessName', 'שם העסק')}
@@ -42,7 +46,7 @@ function SettingsForm({initial}) {
           {field('businessNumber', 'מספר עוסק')}
         </Grid>
       </Panel>
-      <Panel title="עיצוב ההצעה ומספור">
+      <Panel title="עיצוב ההצעה ומספור" icon={PaletteIcon}>
         <Grid columns={{minWidth: 200}} gap={3}>
           {field('pdfColor', 'צבע ראשי (#hex)')}
           {field('pdfAccent', 'צבע טקסט על הרקע (#hex)')}
@@ -51,13 +55,13 @@ function SettingsForm({initial}) {
           {field('nextQuoteNumber', 'מספר ההצעה הבאה')}
         </Grid>
       </Panel>
-      <Panel title="תוכן שמור להצעות חדשות">
+      <Panel title="תוכן שמור להצעות חדשות" icon={NotebookIcon}>
         {area('defaultNotes', 'הערות')}
         {area('defaultTerms', 'תנאים ומידע חשוב')}
         {area('defaultPaymentTerms', 'תנאי תשלום')}
         {area('defaultAbout', 'אודות העסק')}
       </Panel>
-      <Panel title="Webhooks לאוטומציות">
+      <Panel title="Webhooks לאוטומציות" icon={WebhooksLogoIcon}>
         {field('webhookUrl', 'כתובת Webhook (https)', {type: 'url', placeholder: 'https://example.workers.dev/hooks/quotedesk'})}
         {form.webhookSecret && <TextInput label="מפתח לאימות החתימה" value={form.webhookSecret} onChange={() => {}} isReadOnly />}
         <Text type="supporting" color="secondary">

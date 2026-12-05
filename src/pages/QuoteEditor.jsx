@@ -15,6 +15,12 @@ import {formatDate, money, QUOTE_STATUS, totals, VAT_MODES, whatsappLink} from '
 import {Confirm, HtmlPreview, ImageField, Loading, Modal, PageHeader, Panel} from '../components/ui.jsx';
 import {api, attempt, copy, download, navigate, useData} from '../lib/app.js';
 import {STATUS_COLOR} from './Quotes.jsx';
+import {CalculatorIcon} from '@phosphor-icons/react/dist/csr/Calculator';
+import {FileTextIcon} from '@phosphor-icons/react/dist/csr/FileText';
+import {ReceiptIcon} from '@phosphor-icons/react/dist/csr/Receipt';
+import {ScrollIcon} from '@phosphor-icons/react/dist/csr/Scroll';
+import {SignatureIcon} from '@phosphor-icons/react/dist/csr/Signature';
+import {UserIcon} from '@phosphor-icons/react/dist/csr/User';
 
 const emptyItem = {description: '', details: '', qty: 1, price: 0};
 const blankTemplate = {
@@ -233,7 +239,7 @@ export default function QuoteEditor({id, isTemplate = false}) {
       <div className="editor">
         <fieldset className="plain" disabled={locked}>
           <VStack gap={4}>
-            <Panel title="פרטי ההצעה">
+            <Panel title="פרטי ההצעה" icon={FileTextIcon}>
               <Grid columns={{minWidth: 220}} gap={3}>
                 {isTemplate && <TextInput label="שם התבנית" value={form.name || ''} onChange={(v) => set('name', v)} isRequired />}
                 <TextInput label="כותרת ההצעה" value={form.title || ''} onChange={(v) => set('title', v)} />
@@ -269,7 +275,7 @@ export default function QuoteEditor({id, isTemplate = false}) {
             </Panel>
 
             {!isTemplate && (
-              <Panel title="לקוח">
+              <Panel title="לקוח" icon={UserIcon}>
                 <Selector
                   label="בחירה מאנשי הקשר"
                   hasSearch
@@ -289,7 +295,7 @@ export default function QuoteEditor({id, isTemplate = false}) {
               </Panel>
             )}
 
-            <Panel title="שירותים ומחירים">
+            <Panel title="שירותים ומחירים" icon={ReceiptIcon}>
               {form.items.map((item, i) => (
                 <VStack key={i} gap={2}>
                   <TextArea
@@ -343,14 +349,14 @@ export default function QuoteEditor({id, isTemplate = false}) {
               </Grid>
             </Panel>
 
-            <Panel title="הערות ותנאים">
+            <Panel title="הערות ותנאים" icon={ScrollIcon}>
               <TextArea label="הערות" rows={5} value={form.notes || ''} onChange={(v) => set('notes', v)} />
               <TextArea label="תנאים ומידע חשוב" rows={8} value={form.terms || ''} onChange={(v) => set('terms', v)} />
               <TextArea label="תנאי תשלום" rows={5} value={form.paymentTerms || ''} onChange={(v) => set('paymentTerms', v)} />
               <TextArea label="אודות העסק" rows={5} value={form.about || ''} onChange={(v) => set('about', v)} />
             </Panel>
 
-            <Panel title="תמונות וחתימה">
+            <Panel title="תמונות וחתימה" icon={SignatureIcon}>
               <ImageField label="תמונות להצעה (עד 3)" max={3} value={form.imageIds} onChange={(v) => set('imageIds', v)} />
               <CheckboxInput
                 label="הלקוח חותם דיגיטלית"
@@ -362,7 +368,7 @@ export default function QuoteEditor({id, isTemplate = false}) {
         </fieldset>
 
         <VStack gap={3}>
-          <Panel title="סיכום">
+          <Panel title="סיכום" icon={CalculatorIcon}>
             {sum.discount > 0 && (
               <HStack justify="between">
                 <Text>הנחה</Text>
