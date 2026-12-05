@@ -1,6 +1,6 @@
 # Stay on Vercel for now, keep the app portable
 
-Status: proposed, waiting for Dave's yes (2026-12-05).
+Status: accepted by Dave (2026-12-05). Vercel Pro is active.
 
 QuoteDesk stays on Vercel (Pro plan, about $20 a month, needed because the free Hobby plan is non-commercial only). PDF export runs a real Chrome inside the serverless function, which works there, and moving hosts in the middle of the Postgres move would change two risky things at once. To keep the exit cheap, the app stays a plain Node handler plus a static site, and new code avoids Vercel-only features. The current lock-in points are Vercel Blob (files) and `attachDatabasePool` from `@vercel/functions`.
 
