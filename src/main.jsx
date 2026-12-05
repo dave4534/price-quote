@@ -11,9 +11,9 @@ import {SideNav, SideNavHeading, SideNavItem, SideNavSection} from '@astryxdesig
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {InternationalizationProvider} from '@astryxdesign/core/i18n';
 import heIL from '@astryxdesign/core/locales/he-IL.generated.js';
-import {TextInput} from '@astryxdesign/core/TextInput';
 import {Theme, defineTheme} from '@astryxdesign/core/theme';
 import {neutralTheme} from '@astryxdesign/theme-neutral';
+import {UsersThreeIcon} from '@phosphor-icons/react/dist/csr/UsersThree';
 import {CodeBracketIcon, Cog6ToothIcon, CreditCardIcon, DocumentDuplicateIcon, DocumentTextIcon, IdentificationIcon, PencilSquareIcon, UsersIcon} from '@heroicons/react/24/outline';
 import {Loading} from './components/ui.jsx';
 import {api, attempt, navigate, usePath} from './lib/app.js';
@@ -26,6 +26,8 @@ import QuoteEditor from './pages/QuoteEditor.jsx';
 import Quotes from './pages/Quotes.jsx';
 import Settings from './pages/Settings.jsx';
 import Templates from './pages/Templates.jsx';
+import Users from './pages/Users.jsx';
+import {AcceptInvite, CodeStep, EnrollStep, FirstAdmin, SignIn} from './pages/Auth.jsx';
 import {PublicCard, PublicDocument, PublicQuote} from './public/PublicPages.jsx';
 import './site.css';
 
@@ -41,6 +43,7 @@ const NAV = [
   ['api-docs', 'API ותיעוד', CodeBracketIcon],
   ['settings', 'הגדרות', Cog6ToothIcon],
 ];
+const ADMIN_NAV = [['users', 'משתמשים', UsersThreeIcon]];
 
 function Notices() {
   const [notice, setNotice] = useState(null);
@@ -57,22 +60,8 @@ function Notices() {
   return <div className="toast" role="status" aria-live="polite">{notice && <Banner status={notice.status} title={notice.message} />}</div>;
 }
 
-function Login({onDone}) {
-  const [password, setPassword] = useState('');
-  const submit = async () => {
-    if (await attempt(() => api('auth/login', {method: 'POST', body: {password}}))) onDone();
-  };
-  return (
-    <VStack gap={3} padding={4} className="public-page narrow">
-      <Heading level={1}>QuoteDesk</Heading>
-      <Text color="secondary">כניסה לניהול העסק</Text>
-      <TextInput label="סיסמה" type="password" value={password} onChange={setPassword} onEnter={submit} />
-      <Button label="כניסה" variant="primary" size="lg" onClick={submit} />
-    </VStack>
-  );
-}
-
-function Screen({section, id}) {
+function Screen({section, id, me}) {
+  if (section === 'users') return <Users me={me} />;
   if (section === 'quotes') return id ? <QuoteEditor key={id} id={id} /> : <Quotes />;
   if (section === 'templates') return id ? <QuoteEditor key={id} id={id} isTemplate /> : <Templates />;
   if (section === 'contacts') return <Contacts />;
@@ -85,25 +74,35 @@ function Screen({section, id}) {
 }
 
 function Admin({section, id}) {
-  const [signedIn, setSignedIn] = useState(null);
+  const [me, setMe] = useState(null);
+  const refresh = () => api('auth/me').then(setMe, () => setMe({state: 'signed-out'}));
   useEffect(() => {
-    api('auth/me').then((r) => setSignedIn(r.signedIn), () => setSignedIn(false));
-    const out = () => setSignedIn(false);
+    refresh();
+    const out = () => refresh();
     window.addEventListener('signed-out', out);
     return () => window.removeEventListener('signed-out', out);
   }, []);
-  if (signedIn === null) return <Loading />;
-  if (!signedIn) return <Login onDone={() => setSignedIn(true)} />;
+  const restart = async () => {
+    await api('auth/logout', {method: 'POST'}).catch(() => {});
+    refresh();
+  };
+  if (!me) return <Loading />;
+  if (me.state === 'signed-out') return <SignIn me={me} onNext={refresh} />;
+  if (me.state === 'totp') return <CodeStep me={me} onDone={refresh} onCancel={restart} />;
+  if (me.state === 'enroll') return <EnrollStep onDone={refresh} onCancel={restart} />;
+  if (me.legacy) return <FirstAdmin />;
 
-  const current = NAV.some(([key]) => key === section) ? section : 'quotes';
+  const isAdmin = me.user?.role === 'admin';
+  const items = isAdmin ? [...NAV, ...ADMIN_NAV] : NAV;
+  const current = items.some(([key]) => key === section) ? section : 'quotes';
   const nav = (
     <SideNav
       collapsible
       header={<SideNavHeading heading="QuoteDesk" subheading="ניהול העסק" />}
-      footer={<Button label="התנתקות" variant="ghost" onClick={async () => { await attempt(() => api('auth/logout', {method: 'POST'})); setSignedIn(false); }} />}
+      footer={<VStack gap={1}><Text type="supporting" color="secondary">{me.user?.name || me.user?.email}</Text><Button label="התנתקות" variant="ghost" onClick={async () => { await attempt(() => api('auth/logout', {method: 'POST'})); refresh(); }} /></VStack>}
     >
       <SideNavSection title="ניהול" isHeaderHidden>
-        {NAV.map(([key, label, icon]) => (
+        {items.map(([key, label, icon]) => (
           <SideNavItem key={key} label={label} icon={icon} isSelected={current === key} href={`/${key}`} onClick={(event) => { if (event.metaKey || event.ctrlKey) return; event.preventDefault(); navigate(`/${key}`); }} />
         ))}
       </SideNavSection>
@@ -111,7 +110,7 @@ function Admin({section, id}) {
   );
   return (
     <AppShell height="auto" contentPadding={6} sideNav={nav}>
-      <div className="content"><Screen section={current} id={id} /></div>
+      <div className="content"><Screen section={current} id={id} me={me.user} /></div>
     </AppShell>
   );
 }
@@ -122,7 +121,7 @@ function App() {
     <Theme theme={theme} mode="light">
       <InternationalizationProvider locale="he-IL" dir="rtl" messages={{'he-IL': heIL}}>
       <div className="page-root">
-      {section === 'q' ? <PublicQuote token={id} /> : section === 'd' ? <PublicDocument token={id} /> : section === 'card' ? <PublicCard slug={id} /> : <Admin section={section || 'quotes'} id={id} />}
+      {section === 'q' ? <PublicQuote token={id} /> : section === 'd' ? <PublicDocument token={id} /> : section === 'card' ? <PublicCard slug={id} /> : section === 'invite' ? <AcceptInvite token={id} /> : <Admin section={section || 'quotes'} id={id} />}
       <Notices />
       </div>
       </InternationalizationProvider>

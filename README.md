@@ -14,7 +14,11 @@ Local data is written to `.data/`. PDF export uses the installed Google Chrome (
 
 ## Deploy
 
-Needs a **private** Vercel Blob store connected to the project, and the environment variables `APP_PASSWORD`, `API_KEY` and `SESSION_SECRET`. Without them the app refuses all access.
+Needs a **private** Vercel Blob store connected to the project, and the environment variables `API_KEY` and `SESSION_SECRET`. `APP_PASSWORD` is the old shared password: it only works until the first account is created. For Google sign-in also set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (an OAuth web client whose redirect URI is `https://<host>/api/auth/google/callback`).
+
+## Sign-in
+
+Each person has their own account: email and password, or Google, then a 6-digit code from an authenticator app (with "remember this device for 30 days" and 10 one-time backup codes). Accounts are invite-only: an admin creates an invite link under **משתמשים** and sends it. A forgotten password or lost phone is fixed by the admin's "reset", which signs the person out everywhere and issues a new invite link. Automations keep using `Authorization: Bearer <API_KEY>`, which is separate from people's accounts.
 
 ## API
 
@@ -28,5 +32,4 @@ This repository is public. Business details, templates, bank details, customers 
 
 - Nothing is sent automatically: WhatsApp and email buttons open the owner's own app with the message ready.
 - Signatures are drawn signatures with name, time and IP address. They are not certified electronic signatures.
-- One shared owner password; no separate staff accounts.
 - Invoices, expenses, tasks, calendar sync and card payments are not included.
