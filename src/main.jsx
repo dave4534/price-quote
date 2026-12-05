@@ -39,7 +39,13 @@ window.addEventListener('vite:preloadError', (event) => {
   window.location.reload();
 });
 
-const theme = defineTheme({name: 'quotedesk', extends: neutralTheme, color: {accent: '#1d4ed8'}});
+// Surface hierarchy: the page is the grey body colour, cards and the side nav are white surfaces.
+const theme = defineTheme({
+  name: 'quotedesk',
+  extends: neutralTheme,
+  color: {accent: '#1d4ed8'},
+  components: {'side-nav': {base: {backgroundColor: 'var(--color-background-surface)'}}},
+});
 
 function Notices() {
   const [notice, setNotice] = useState(null);
