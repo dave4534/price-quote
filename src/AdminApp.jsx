@@ -1,0 +1,93 @@
+import React, {Suspense, lazy, useEffect, useState} from 'react';
+import {AppShell} from '@astryxdesign/core/AppShell';
+import {Button} from '@astryxdesign/core/Button';
+import {VStack} from '@astryxdesign/core/Layout';
+import {SideNav, SideNavHeading, SideNavItem, SideNavSection} from '@astryxdesign/core/SideNav';
+import {Text} from '@astryxdesign/core/Text';
+import {UsersThreeIcon} from '@phosphor-icons/react/dist/csr/UsersThree';
+import {CodeBracketIcon, Cog6ToothIcon, CreditCardIcon, DocumentDuplicateIcon, DocumentTextIcon, IdentificationIcon, PencilSquareIcon, UsersIcon} from '@heroicons/react/24/outline';
+import {Loading} from './components/ui.jsx';
+import {api, attempt, navigate} from './lib/app.js';
+import {CodeStep, EnrollStep, FirstAdmin, SignIn} from './pages/Auth.jsx';
+
+// Each admin page is its own chunk, loaded the first time it is opened.
+const named = (load, name) => lazy(() => load().then((module) => ({default: module[name]})));
+const ApiDocs = lazy(() => import('./pages/ApiDocs.jsx'));
+const Cards = lazy(() => import('./pages/Cards.jsx'));
+const CardEditor = named(() => import('./pages/Cards.jsx'), 'CardEditor');
+const Contacts = lazy(() => import('./pages/Contacts.jsx'));
+const Documents = lazy(() => import('./pages/Documents.jsx'));
+const DocumentEditor = named(() => import('./pages/Documents.jsx'), 'DocumentEditor');
+const Payments = lazy(() => import('./pages/Payments.jsx'));
+const QuoteEditor = lazy(() => import('./pages/QuoteEditor.jsx'));
+const Quotes = lazy(() => import('./pages/Quotes.jsx'));
+const Settings = lazy(() => import('./pages/Settings.jsx'));
+const Templates = lazy(() => import('./pages/Templates.jsx'));
+const Users = lazy(() => import('./pages/Users.jsx'));
+
+const NAV = [
+  ['quotes', 'הצעות מחיר', DocumentTextIcon],
+  ['templates', 'תבניות', DocumentDuplicateIcon],
+  ['contacts', 'אנשי קשר', UsersIcon],
+  ['documents', 'מסמכים לחתימה', PencilSquareIcon],
+  ['cards', 'כרטיס ביקור', IdentificationIcon],
+  ['payments', 'קבלת תשלומים', CreditCardIcon],
+  ['api-docs', 'API ותיעוד', CodeBracketIcon],
+  ['settings', 'הגדרות', Cog6ToothIcon],
+];
+const ADMIN_NAV = [['users', 'משתמשים', UsersThreeIcon]];
+
+function Screen({section, id, me}) {
+  if (section === 'users') return <Users me={me} />;
+  if (section === 'quotes') return id ? <QuoteEditor key={id} id={id} /> : <Quotes />;
+  if (section === 'templates') return id ? <QuoteEditor key={id} id={id} isTemplate /> : <Templates />;
+  if (section === 'contacts') return <Contacts />;
+  if (section === 'documents') return id ? <DocumentEditor key={id} id={id} /> : <Documents />;
+  if (section === 'cards') return id ? <CardEditor key={id} id={id} /> : <Cards />;
+  if (section === 'payments') return <Payments />;
+  if (section === 'api-docs') return <ApiDocs />;
+  if (section === 'settings') return <Settings />;
+  return <Quotes />;
+}
+
+export default function Admin({section, id}) {
+  const [me, setMe] = useState(null);
+  const refresh = () => api('auth/me').then(setMe, () => setMe({state: 'signed-out'}));
+  useEffect(() => {
+    refresh();
+    const out = () => refresh();
+    window.addEventListener('signed-out', out);
+    return () => window.removeEventListener('signed-out', out);
+  }, []);
+  const restart = async () => {
+    await api('auth/logout', {method: 'POST'}).catch(() => {});
+    refresh();
+  };
+  if (!me) return <Loading />;
+  if (me.state === 'signed-out') return <SignIn me={me} onNext={refresh} />;
+  if (me.state === 'totp') return <CodeStep me={me} onDone={refresh} onCancel={restart} />;
+  if (me.state === 'enroll') return <EnrollStep onDone={refresh} onCancel={restart} />;
+  if (me.legacy) return <FirstAdmin />;
+
+  const isAdmin = me.user?.role === 'admin';
+  const items = isAdmin ? [...NAV, ...ADMIN_NAV] : NAV;
+  const current = items.some(([key]) => key === section) ? section : 'quotes';
+  const nav = (
+    <SideNav
+      collapsible
+      header={<SideNavHeading heading="QuoteDesk" subheading="ניהול העסק" />}
+      footer={<VStack gap={1}><Text type="supporting" color="secondary">{me.user?.name || me.user?.email}</Text><Button label="התנתקות" variant="ghost" onClick={async () => { await attempt(() => api('auth/logout', {method: 'POST'})); refresh(); }} /></VStack>}
+    >
+      <SideNavSection title="ניהול" isHeaderHidden>
+        {items.map(([key, label, icon]) => (
+          <SideNavItem key={key} label={label} icon={icon} isSelected={current === key} href={`/${key}`} onClick={(event) => { if (event.metaKey || event.ctrlKey) return; event.preventDefault(); navigate(`/${key}`); }} />
+        ))}
+      </SideNavSection>
+    </SideNav>
+  );
+  return (
+    <AppShell height="auto" contentPadding={6} sideNav={nav}>
+      <div className="content"><Suspense fallback={<Loading />}><Screen section={current} id={id} me={me.user} /></Suspense></div>
+    </AppShell>
+  );
+}
