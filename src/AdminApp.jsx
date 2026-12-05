@@ -99,7 +99,7 @@ export default function Admin({section, id}) {
     </SideNav>
   );
   return (
-    <AppShell height="auto" contentPadding={6} sideNav={nav}>
+    <AppShell height="auto" variant="wash" contentPadding={6} sideNav={nav}>
       <PageColumn maxWidth="84rem"><Suspense fallback={<Loading />}><Screen section={current} id={id} me={me.user} /></Suspense></PageColumn>
     </AppShell>
   );
