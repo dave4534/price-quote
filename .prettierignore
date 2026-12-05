@@ -2,6 +2,8 @@ dist/
 .data/
 .vercel/
 package-lock.json
+# Written by drizzle-kit.
+lib/db/migrations/
 # Agent guidance files hold a block the Astryx CLI writes; Prettier would rewrite its plain-text layout.
 AGENTS.md
 GEMINI.md
@@ -12,13 +14,6 @@ CLAUDE.md
 lib/accounts.js
 lib/auth.js
 lib/router.js
-lib/routes/
-lib/views.js
-lib/webhooks.js
-lib/store.js
-lib/data*
-lib/db/
-test/api-records.test.js
 src/AdminApp.jsx
 src/site.css
 src/components/UserMenu.jsx

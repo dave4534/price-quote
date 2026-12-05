@@ -60,7 +60,11 @@ describe('contacts', () => {
 
 describe('templates', () => {
   it('creates a template and starts a quote from it', async () => {
-    const template = await created('v1/templates', {name: 'Standard', title: 'Renovation', items: [{description: 'Work', qty: 3, price: 50}]});
+    const template = await created('v1/templates', {
+      name: 'Standard',
+      title: 'Renovation',
+      items: [{description: 'Work', qty: 3, price: 50}],
+    });
     const quote = await created('v1/quotes', {templateId: template.id});
     expect(quote).toMatchObject({title: 'Renovation', templateId: template.id});
     expect(quote.items).toEqual([{description: 'Work', details: '', qty: 3, price: 50}]);
@@ -122,7 +126,10 @@ describe('quote list, actions and stats', () => {
 describe('decision runs', () => {
   it('adds runs, counts open flags and lets a flag be checked', async () => {
     const quote = await created('v1/quotes', {title: 'Runs'});
-    const run = await created(`v1/quotes/${quote.id}/runs`, {summary: 'first', flags: [{text: 'check price'}, {text: 'ok', status: 'checked'}]});
+    const run = await created(`v1/quotes/${quote.id}/runs`, {
+      summary: 'first',
+      flags: [{text: 'check price'}, {text: 'ok', status: 'checked'}],
+    });
     expect(run).toMatchObject({id: expect.any(String), at: expect.any(String), summary: 'first', trigger: 'call'});
     let view = (await api.get(`v1/quotes/${quote.id}`)).data.data;
     expect(view).toMatchObject({runCount: 1, openFlags: 1});
@@ -159,9 +166,16 @@ describe('settings', () => {
     const before = (await api.get('v1/settings')).data.data;
     expect(before).toMatchObject({vatRate: 18, pdfColor: '#1f0303'});
     const {data} = await api.patch('v1/settings', {businessName: 'Avi Renovations', webhookUrl: 'https://hooks.example.com/x'});
-    expect(data.data).toMatchObject({businessName: 'Avi Renovations', webhookUrl: 'https://hooks.example.com/x', webhookSecret: expect.any(String)});
+    expect(data.data).toMatchObject({
+      businessName: 'Avi Renovations',
+      webhookUrl: 'https://hooks.example.com/x',
+      webhookSecret: expect.any(String),
+    });
     const secret = data.data.webhookSecret;
-    expect((await api.patch('v1/settings', {phone: '03-1234567'})).data.data).toMatchObject({webhookSecret: secret, businessName: 'Avi Renovations'});
+    expect((await api.patch('v1/settings', {phone: '03-1234567'})).data.data).toMatchObject({
+      webhookSecret: secret,
+      businessName: 'Avi Renovations',
+    });
     await api.patch('v1/settings', {webhookUrl: ''});
   });
 
