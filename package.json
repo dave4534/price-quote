@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "vitest run"
   },
   "dependencies": {
     "@astryxdesign/cli": "^0.7.17",
@@ -33,5 +34,8 @@
     "@vercel/cli-config": {
       "zod": "^4.6.6"
     }
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
   }
 }
