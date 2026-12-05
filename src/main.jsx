@@ -25,6 +25,16 @@ const AcceptInvite = named(() => import('./pages/Auth.jsx'), 'AcceptInvite');
 // Same look as Loading in components/ui.jsx, kept here so the entry chunk stays small.
 const Fallback = () => <HStack justify="center" padding={8}><Spinner /></HStack>;
 
+// After a new deploy the old page chunks are gone, so an open tab fails to load the
+// next page. Reload once to pick up the new build (at most once a minute, to avoid a loop).
+window.addEventListener('vite:preloadError', (event) => {
+  const last = Number(sessionStorage.getItem('chunk-reload') || 0);
+  if (Date.now() - last < 60000) return;
+  event.preventDefault();
+  sessionStorage.setItem('chunk-reload', String(Date.now()));
+  window.location.reload();
+});
+
 const theme = defineTheme({name: 'quotedesk', extends: neutralTheme, color: {accent: '#1d4ed8'}});
 
 function Notices() {
