@@ -10,7 +10,9 @@
     "test": "vitest run",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node lib/db/migrate.js"
   },
   "dependencies": {
     "@astryxdesign/core": "^0.7.17",
@@ -20,8 +22,11 @@
     "@sparticuz/chromium": "^158.0.0",
     "@stylexjs/stylex": "^0.19.2",
     "@vercel/blob": "^2.9.0",
+    "@vercel/functions": "^3.12.1",
+    "drizzle-orm": "^0.45.4",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
+    "pg": "^8.23.1",
     "puppeteer-core": "^25.19.0",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
@@ -32,8 +37,10 @@
   },
   "devDependencies": {
     "@astryxdesign/cli": "^0.7.17",
+    "@electric-sql/pglite": "^0.6.1",
     "@eslint/js": "^9.39.5",
     "@vitejs/plugin-react": "^4.7.0",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9.39.5",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
