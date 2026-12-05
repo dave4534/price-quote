@@ -184,7 +184,7 @@ export default function QuoteEditor({id, isTemplate = false}) {
   return (
     <VStack gap={4}>
       <PageHeader
-        title={isTemplate ? (isNew ? 'תבנית חדשה' : `תבנית: ${form.name}`) : `הצעה #${form.number}`}
+        title={isTemplate ? (isNew ? 'תבנית חדשה' : `תבנית: ${form.name}`) : isNew ? 'הצעה חדשה' : `הצעה #${form.number}`}
         subtitle={isTemplate ? 'כל מה שכאן ייכנס להצעה חדשה מהתבנית' : form.views ? `הלקוח צפה ${form.views} פעמים` : undefined}
       >
         {!isTemplate && <Badge variant={STATUS_COLOR[form.status]} label={QUOTE_STATUS[form.status]} />}
