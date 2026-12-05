@@ -1,4 +1,5 @@
 import React, {useMemo, useState} from 'react';
+import {Card} from '@astryxdesign/core/Card';
 import {Badge} from '@astryxdesign/core/Badge';
 import {Button} from '@astryxdesign/core/Button';
 import {Grid} from '@astryxdesign/core/Grid';
@@ -168,9 +169,18 @@ export default function Quotes() {
             </SegmentedControl>
             <TextInput label="חיפוש הצעות" isLabelHidden value={search} onChange={setSearch} placeholder="חיפוש לפי לקוח, כותרת או מספר" />
           </HStack>
-          <VStack className="scroll-x">
-            <Table data={shown} columns={columns} idKey="id" hasHover plugins={{rowClick}} emptyState={<Text>לא נמצאו הצעות מחיר.</Text>} />
-          </VStack>
+          <Card padding={4}>
+            <VStack className="scroll-x">
+              <Table
+                data={shown}
+                columns={columns}
+                idKey="id"
+                hasHover
+                plugins={{rowClick}}
+                emptyState={<Text>לא נמצאו הצעות מחיר.</Text>}
+              />
+            </VStack>
+          </Card>
         </>
       )}
       {creating && <NewQuoteDialog isOpen onClose={() => setCreating(false)} />}

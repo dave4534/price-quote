@@ -1,4 +1,5 @@
 import React, {useState} from 'react';
+import {Card} from '@astryxdesign/core/Card';
 import {Button} from '@astryxdesign/core/Button';
 import {HStack, VStack} from '@astryxdesign/core/Layout';
 import {Selector} from '@astryxdesign/core/Selector';
@@ -48,15 +49,19 @@ export default function Contacts() {
       {!contacts.data ? (
         <Loading error={contacts.error} />
       ) : (
-        <VStack className="scroll-x">
-          <Table
-            data={contacts.data.filter((c) => `${c.name} ${c.phone} ${c.email} ${c.address}`.toLowerCase().includes(search.toLowerCase()))}
-            columns={columns}
-            idKey="id"
-            hasHover
-            emptyState={<Text>אין אנשי קשר להצגה.</Text>}
-          />
-        </VStack>
+        <Card padding={4}>
+          <VStack className="scroll-x">
+            <Table
+              data={contacts.data.filter((c) =>
+                `${c.name} ${c.phone} ${c.email} ${c.address}`.toLowerCase().includes(search.toLowerCase()),
+              )}
+              columns={columns}
+              idKey="id"
+              hasHover
+              emptyState={<Text>אין אנשי קשר להצגה.</Text>}
+            />
+          </VStack>
+        </Card>
       )}
       {form && (
         <Modal

@@ -1,4 +1,5 @@
 import React, {useState} from 'react';
+import {Card} from '@astryxdesign/core/Card';
 import {Badge} from '@astryxdesign/core/Badge';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Button} from '@astryxdesign/core/Button';
@@ -130,9 +131,11 @@ export default function Users({me}) {
       {!users.data ? (
         <Loading error={users.error} />
       ) : (
-        <VStack className="scroll-x">
-          <Table data={users.data} columns={columns} idKey="id" emptyState={<Text>אין משתמשים.</Text>} />
-        </VStack>
+        <Card padding={4}>
+          <VStack className="scroll-x">
+            <Table data={users.data} columns={columns} idKey="id" emptyState={<Text>אין משתמשים.</Text>} />
+          </VStack>
+        </Card>
       )}
       <Panel title="קודי הגיבוי שלי" icon={KeyIcon}>
         <Text color="secondary">אם איבדתם את קודי הגיבוי, צרו חדשים. הקודים הישנים יפסיקו לעבוד.</Text>

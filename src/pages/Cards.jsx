@@ -1,4 +1,5 @@
 import React, {useState} from 'react';
+import {Card} from '@astryxdesign/core/Card';
 import {Button} from '@astryxdesign/core/Button';
 import {CheckboxInput} from '@astryxdesign/core/CheckboxInput';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
@@ -49,9 +50,11 @@ export default function Cards() {
       ) : cards.data.length === 0 ? (
         <EmptyState title="אין עדיין כרטיס ביקור" />
       ) : (
-        <VStack className="scroll-x">
-          <Table data={cards.data} columns={columns} idKey="id" hasHover />
-        </VStack>
+        <Card padding={4}>
+          <VStack className="scroll-x">
+            <Table data={cards.data} columns={columns} idKey="id" hasHover />
+          </VStack>
+        </Card>
       )}
     </VStack>
   );

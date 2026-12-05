@@ -1,4 +1,5 @@
 import React, {Suspense, lazy, useEffect, useState} from 'react';
+import {Card} from '@astryxdesign/core/Card';
 import {Badge} from '@astryxdesign/core/Badge';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Button} from '@astryxdesign/core/Button';
@@ -124,15 +125,17 @@ export default function Documents() {
             value={search}
             onChange={setSearch}
           />
-          <VStack className="scroll-x">
-            <Table
-              data={all.filter((d) => `${d.title} ${d.recipient?.name}`.includes(search))}
-              columns={columns}
-              idKey="id"
-              hasHover
-              emptyState={<Text>אין מסמכים להצגה.</Text>}
-            />
-          </VStack>
+          <Card padding={4}>
+            <VStack className="scroll-x">
+              <Table
+                data={all.filter((d) => `${d.title} ${d.recipient?.name}`.includes(search))}
+                columns={columns}
+                idKey="id"
+                hasHover
+                emptyState={<Text>אין מסמכים להצגה.</Text>}
+              />
+            </VStack>
+          </Card>
           {templates.length > 0 && (
             <Panel title="תבניות מסמכים" icon={FilesIcon}>
               {templates.map((t) => (
