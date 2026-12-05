@@ -10,7 +10,7 @@ import {PageHeader, Panel} from '../components/ui.jsx';
 
 const base = window.location.origin;
 
-const Code = ({children, language = 'bash'}) => <div dir="ltr"><CodeBlock code={children} language={language} width="100%" isWrapped /></div>;
+const Code = ({children, language = 'bash'}) => <VStack dir="ltr"><CodeBlock code={children} language={language} width="100%" isWrapped /></VStack>;
 
 const examples = {
   curl: `# List templates
@@ -82,8 +82,7 @@ export default function ApiDocs() {
       <PageHeader title="API ותיעוד" subtitle="לחיבור אוטומציות, למשל עם Cloudflare Workers">
         <Button label="קובץ OpenAPI" href="/api/openapi.json" target="_blank" />
       </PageHeader>
-      <div dir="ltr">
-        <VStack gap={4}>
+      <VStack gap={4} dir="ltr">
           <Panel title="Basics">
             <Text>Base URL: {base}/api/v1</Text>
             <Text>Send the API key on every request as a header: Authorization: Bearer YOUR_API_KEY. Keep it in a Worker secret, never in code or in a browser.</Text>
@@ -91,7 +90,7 @@ export default function ApiDocs() {
           </Panel>
           {groups.map((group) => (
             <Panel key={group} title={group}>
-              <div className="scroll-x">
+              <VStack className="scroll-x">
                 <Table
                   idKey="key"
                   data={endpoints.filter(([g]) => g === group).map(([, method, path, summary]) => ({key: method + path, method, path, summary}))}
@@ -101,7 +100,7 @@ export default function ApiDocs() {
                     {key: 'summary', header: 'What it does'},
                   ]}
                 />
-              </div>
+              </VStack>
             </Panel>
           ))}
           <Panel title="Examples with curl"><Code>{examples.curl}</Code></Panel>
@@ -111,8 +110,7 @@ export default function ApiDocs() {
             <HStack gap={1} wrap="wrap">{webhookEvents.map((event) => <Badge key={event} label={event} />)}</HStack>
             <Code language="javascript">{examples.webhook}</Code>
           </Panel>
-        </VStack>
-      </div>
+      </VStack>
     </VStack>
   );
 }

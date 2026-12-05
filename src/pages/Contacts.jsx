@@ -43,9 +43,9 @@ export default function Contacts() {
         <Button label="איש קשר חדש" variant="primary" onClick={() => setForm(blank)} />
       </PageHeader>
       {!contacts.data ? <Loading error={contacts.error} /> : (
-        <div className="scroll-x">
+        <VStack className="scroll-x">
           <Table data={contacts.data.filter((c) => `${c.name} ${c.phone} ${c.email} ${c.address}`.toLowerCase().includes(search.toLowerCase()))} columns={columns} idKey="id" hasHover emptyState={<Text>אין אנשי קשר להצגה.</Text>} />
-        </div>
+        </VStack>
       )}
       {form && (
         <Modal

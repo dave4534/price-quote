@@ -6,22 +6,23 @@ import {Divider} from '@astryxdesign/core/Divider';
 import {HStack, VStack} from '@astryxdesign/core/Layout';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
+import {Icon} from '@astryxdesign/core/Icon';
 import {GoogleLogoIcon} from '@phosphor-icons/react/dist/csr/GoogleLogo';
-import {Loading} from '../components/ui.jsx';
+import {Loading, PageColumn} from '../components/ui.jsx';
 import {api, attempt, navigate, notify} from '../lib/app.js';
 
 function Frame({title, subtitle, children}) {
   return (
-    <VStack gap={3} padding={4} className="public-page narrow">
+    <PageColumn maxWidth="28rem" gap={3} padding={4}>
       <Heading level={1}>{title}</Heading>
       {subtitle && <Text color="secondary">{subtitle}</Text>}
       {children}
-    </VStack>
+    </PageColumn>
   );
 }
 
 const GoogleButton = ({label = 'כניסה עם Google'}) => (
-  <Button label={label} size="lg" icon={<GoogleLogoIcon />} onClick={() => { window.location.href = '/api/auth/google'; }} />
+  <Button label={label} size="lg" icon={<Icon icon={GoogleLogoIcon} />} onClick={() => { window.location.href = '/api/auth/google'; }} />
 );
 
 /** Email and password, or Google. While no accounts exist, the old shared password. */

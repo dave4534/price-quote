@@ -11,6 +11,7 @@ import {Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {formatDate, money, QUOTE_STATUS} from '../../shared/model.js';
 import {Loading, Metric, Modal, PageHeader} from '../components/ui.jsx';
+import {Icon} from '@astryxdesign/core/Icon';
 import {EyeIcon} from '@phosphor-icons/react/dist/csr/Eye';
 import {PencilSimpleIcon} from '@phosphor-icons/react/dist/csr/PencilSimple';
 import {attempt, api, navigate, useData} from '../lib/app.js';
@@ -114,8 +115,8 @@ export default function Quotes() {
           label={`פעולות להצעה ${q.number}`}
           size="sm"
           items={[
-            {label: 'צפייה בפריט', icon: <EyeIcon />, onClick: () => setOpenId(q.id)},
-            {label: 'עריכה', icon: <PencilSimpleIcon />, onClick: () => navigate(`/quotes/${q.id}`)},
+            {label: 'צפייה בפריט', icon: <Icon icon={EyeIcon} />, onClick: () => setOpenId(q.id)},
+            {label: 'עריכה', icon: <Icon icon={PencilSimpleIcon} />, onClick: () => navigate(`/quotes/${q.id}`)},
           ]}
         />
       ),
@@ -142,9 +143,9 @@ export default function Quotes() {
           </SegmentedControl>
           <TextInput label="חיפוש הצעות" isLabelHidden value={search} onChange={setSearch} placeholder="חיפוש לפי לקוח, כותרת או מספר" />
         </HStack>
-        <div className="scroll-x">
+        <VStack className="scroll-x">
           <Table data={shown} columns={columns} idKey="id" hasHover plugins={{rowClick}} emptyState={<Text>לא נמצאו הצעות מחיר.</Text>} />
-        </div>
+        </VStack>
       </>}
       {creating && <NewQuoteDialog isOpen onClose={() => setCreating(false)} />}
       <QuotePanel quote={opened} onClose={() => setOpenId(null)} onChange={quotes.reload} />

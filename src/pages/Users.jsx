@@ -95,9 +95,9 @@ export default function Users({me}) {
         <Button label="הזמנת משתמש" variant="primary" onClick={() => setForm({name: '', email: '', role: 'member'})} />
       </PageHeader>
       {!users.data ? <Loading error={users.error} /> : (
-        <div className="scroll-x">
+        <VStack className="scroll-x">
           <Table data={users.data} columns={columns} idKey="id" emptyState={<Text>אין משתמשים.</Text>} />
-        </div>
+        </VStack>
       )}
       <Panel title="קודי הגיבוי שלי">
         <Text color="secondary">אם איבדתם את קודי הגיבוי, צרו חדשים. הקודים הישנים יפסיקו לעבוד.</Text>

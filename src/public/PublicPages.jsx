@@ -7,7 +7,7 @@ import {Heading, Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {formatDate, money} from '../../shared/model.js';
 import {SignaturePad, textImage} from '../components/SignaturePad.jsx';
-import {Confirm, HtmlPreview, Loading, Modal, Panel} from '../components/ui.jsx';
+import {Confirm, HtmlPreview, Loading, Modal, PageColumn, Panel} from '../components/ui.jsx';
 import {api, attempt, download} from '../lib/app.js';
 import CardView from './CardView.jsx';
 
@@ -56,7 +56,7 @@ export function PublicQuote({token}) {
   };
 
   return (
-    <VStack gap={4} padding={3} className="public-page">
+    <PageColumn maxWidth="56rem" gap={4} padding={3}>
       <HStack justify="between" wrap="wrap" gap={2} vAlign="center">
         <VStack gap={0.5}>
           <Heading level={1}>{quote.business.businessName}</Heading>
@@ -77,7 +77,7 @@ export function PublicQuote({token}) {
         <HStack justify="center"><Button label="לא מעוניין/ת בהצעה" variant="ghost" onClick={() => setDeclining(true)} /></HStack>
       </>}
       <Confirm question={declining ? 'לסמן שאינכם מעוניינים בהצעה?' : ''} confirmLabel="לא מעוניין/ת" onClose={() => setDeclining(false)} onConfirm={() => { setDeclining(false); act('decline', {}); }} />
-    </VStack>
+    </PageColumn>
   );
 }
 
@@ -111,12 +111,12 @@ export function PublicDocument({token}) {
 
   if (locked) {
     return (
-      <VStack gap={3} padding={4} className="public-page narrow">
+      <PageColumn maxWidth="28rem" gap={3} padding={4}>
         <Heading level={1}>המסמך מוגן בסיסמה</Heading>
         {error && <Banner status="error" title={error} />}
         <TextInput label="סיסמה" type="password" value={attemptPassword} onChange={setAttemptPassword} onEnter={() => load(attemptPassword)} />
         <Button label="פתיחה" variant="primary" onClick={() => load(attemptPassword)} />
-      </VStack>
+      </PageColumn>
     );
   }
   if (!doc) return <VStack padding={4}><Loading error={error} /></VStack>;
@@ -146,7 +146,7 @@ export function PublicDocument({token}) {
   };
 
   return (
-    <VStack gap={4} padding={3} className="public-page">
+    <PageColumn maxWidth="56rem" gap={4} padding={3}>
       <HStack justify="between" wrap="wrap" gap={2} vAlign="center">
         <VStack gap={0.5}>
           <Heading level={1}>{doc.title}</Heading>
@@ -174,7 +174,7 @@ export function PublicDocument({token}) {
           {editing.type === 'signature' ? <SignaturePad onChange={setDraft} /> : <TextInput label={FIELD_LABELS[editing.type]} value={draft} onChange={setDraft} onEnter={fill} />}
         </Modal>
       )}
-    </VStack>
+    </PageColumn>
   );
 }
 
@@ -188,5 +188,5 @@ export function PublicCard({slug}) {
   }, [slug]);
   if (!state.card) return <VStack padding={4}><Loading error={state.error} /></VStack>;
   const track = (type) => type && api(`public/cards/${slug}/event`, {method: 'POST', body: {type}}).catch(() => {});
-  return <VStack className="public-page narrow"><CardView card={state.card} image={(id) => `/api/public/cards/${slug}/image/${id}`} onAction={track} /></VStack>;
+  return <PageColumn maxWidth="28rem"><CardView card={state.card} image={(id) => `/api/public/cards/${slug}/image/${id}`} onAction={track} /></PageColumn>;
 }

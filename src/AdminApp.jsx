@@ -13,7 +13,7 @@ import {IdentificationCardIcon} from '@phosphor-icons/react/dist/csr/Identificat
 import {NotePencilIcon} from '@phosphor-icons/react/dist/csr/NotePencil';
 import {UsersIcon} from '@phosphor-icons/react/dist/csr/Users';
 import {UsersThreeIcon} from '@phosphor-icons/react/dist/csr/UsersThree';
-import {Loading} from './components/ui.jsx';
+import {Loading, PageColumn} from './components/ui.jsx';
 import {api, attempt, navigate} from './lib/app.js';
 import {CodeStep, EnrollStep, FirstAdmin, SignIn} from './pages/Auth.jsx';
 
@@ -94,7 +94,7 @@ export default function Admin({section, id}) {
   );
   return (
     <AppShell height="auto" contentPadding={6} sideNav={nav}>
-      <div className="content"><Suspense fallback={<Loading />}><Screen section={current} id={id} me={me.user} /></Suspense></div>
+      <PageColumn maxWidth="84rem"><Suspense fallback={<Loading />}><Screen section={current} id={id} me={me.user} /></Suspense></PageColumn>
     </AppShell>
   );
 }

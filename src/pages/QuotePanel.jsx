@@ -9,6 +9,7 @@ import {HStack, Layout, LayoutContent, VStack} from '@astryxdesign/core/Layout';
 import {Tab, TabList} from '@astryxdesign/core/TabList';
 import {Table} from '@astryxdesign/core/Table';
 import {Heading, Text} from '@astryxdesign/core/Text';
+import {Icon} from '@astryxdesign/core/Icon';
 import {PencilSimpleIcon} from '@phosphor-icons/react/dist/csr/PencilSimple';
 import {RobotIcon} from '@phosphor-icons/react/dist/csr/Robot';
 import {UserIcon} from '@phosphor-icons/react/dist/csr/User';
@@ -74,7 +75,7 @@ function QuoteTab({quote}) {
   return (
     <VStack gap={3}>
       <HStack gap={2} wrap="wrap">
-        <Button label="עריכת ההצעה" variant="primary" icon={<PencilSimpleIcon />} onClick={() => navigate(`/quotes/${quote.id}`)} />
+        <Button label="עריכת ההצעה" variant="primary" icon={<Icon icon={PencilSimpleIcon} />} onClick={() => navigate(`/quotes/${quote.id}`)} />
         <Text color="secondary">{`${formatDate(quote.date)} · ${money(quote.totals.total)}`}</Text>
       </HStack>
       {html.data ? <HtmlPreview html={html.data} title={`הצעת מחיר ${quote.number}`} /> : <Loading error={html.error} />}
@@ -115,7 +116,7 @@ function RunTitle({run, number}) {
   const open = run.flags.filter((f) => f.status === 'open').length;
   return (
     <HStack gap={2} vAlign="center" wrap="wrap">
-      {run.actor === 'person' ? <UserIcon size={20} /> : <RobotIcon size={20} />}
+      {run.actor === 'person' ? <Icon icon={UserIcon} size="md" /> : <Icon icon={RobotIcon} size="md" />}
       <VStack gap={0.5}>
         <Text weight="semibold">{`הרצה ${number} · ${TRIGGER[run.trigger] || run.trigger}`}</Text>
         <Text type="supporting">{[when(run.at), run.summary].filter(Boolean).join(' · ')}</Text>

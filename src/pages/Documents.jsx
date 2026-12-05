@@ -63,9 +63,9 @@ export default function Documents() {
           <Metric label="ממתינים לחתימה" value={all.filter((d) => d.status === 'sent').length} />
         </Grid>
         <TextInput label="חיפוש לפי כותרת או נמען" isLabelHidden placeholder="חיפוש לפי כותרת או נמען" value={search} onChange={setSearch} />
-        <div className="scroll-x">
+        <VStack className="scroll-x">
           <Table data={all.filter((d) => `${d.title} ${d.recipient?.name}`.includes(search))} columns={columns} idKey="id" hasHover emptyState={<Text>אין מסמכים להצגה.</Text>} />
-        </div>
+        </VStack>
         {templates.length > 0 && (
           <Panel title="תבניות מסמכים">
             {templates.map((t) => <HStack key={t.id} justify="between" gap={2}><Text>{t.title}</Text><HStack gap={1}><Button label="שימוש" size="sm" onClick={() => fromTemplate(t.id)} /><Button label="עריכה" size="sm" variant="ghost" onClick={() => navigate(`/documents/${t.id}`)} /></HStack></HStack>)}

@@ -44,6 +44,11 @@ export const Metric = ({label, value}) => (
   </Card>
 );
 
+/** A centred column capped at `maxWidth`: the admin content, a public page or the sign-in card. */
+export function PageColumn({maxWidth, children, ...props}) {
+  return <VStack hAlign="center"><VStack width="100%" maxWidth={maxWidth} {...props}>{children}</VStack></VStack>;
+}
+
 export function Loading({error}) {
   if (error) return <Banner status="error" title={error} />;
   return <HStack justify="center" padding={8}><Spinner /></HStack>;

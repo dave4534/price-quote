@@ -29,7 +29,7 @@ export default function Cards() {
       <PageHeader title="כרטיס ביקור דיגיטלי" subtitle="עמוד עסק לשיתוף, עם חיוג, WhatsApp ושמירת איש קשר">
         <Button label="כרטיס חדש" variant="primary" onClick={() => navigate('/cards/new')} />
       </PageHeader>
-      {!cards.data ? <Loading error={cards.error} /> : cards.data.length === 0 ? <EmptyState title="אין עדיין כרטיס ביקור" /> : <div className="scroll-x"><Table data={cards.data} columns={columns} idKey="id" hasHover /></div>}
+      {!cards.data ? <Loading error={cards.error} /> : cards.data.length === 0 ? <EmptyState title="אין עדיין כרטיס ביקור" /> : <VStack className="scroll-x"><Table data={cards.data} columns={columns} idKey="id" hasHover /></VStack>}
     </VStack>
   );
 }
