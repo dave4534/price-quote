@@ -7,7 +7,11 @@ export async function api(path, {method = 'GET', body, headers = {}, raw} = {}) 
     body: raw ?? (body ? JSON.stringify(body) : undefined),
   });
   const type = response.headers.get('content-type') || '';
-  const payload = type.includes('application/json') ? await response.json() : type.includes('text/html') ? await response.text() : await response.blob();
+  const payload = type.includes('application/json')
+    ? await response.json()
+    : type.includes('text/html')
+      ? await response.text()
+      : await response.blob();
   if (!response.ok) {
     if (response.status === 401 && path.startsWith('v1/')) window.dispatchEvent(new Event('signed-out'));
     throw Object.assign(new Error(payload?.error || `הבקשה נכשלה (${response.status})`), {status: response.status});
@@ -17,7 +21,11 @@ export async function api(path, {method = 'GET', body, headers = {}, raw} = {}) 
 
 export async function upload(file) {
   if (file.size > 4 * 1024 * 1024) throw new Error('הקובץ גדול מ־4MB');
-  return api(`v1/files?type=${encodeURIComponent(file.type)}`, {method: 'POST', raw: file, headers: {'Content-Type': 'application/octet-stream'}});
+  return api(`v1/files?type=${encodeURIComponent(file.type)}`, {
+    method: 'POST',
+    raw: file,
+    headers: {'Content-Type': 'application/octet-stream'},
+  });
 }
 
 /** Fetch a file endpoint and hand it to the browser as a download. */

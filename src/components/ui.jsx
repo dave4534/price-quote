@@ -16,7 +16,9 @@ export function PageHeader({title, subtitle, children}) {
         <Heading level={1}>{title}</Heading>
         {subtitle && <Text color="secondary">{subtitle}</Text>}
       </VStack>
-      <HStack wrap="wrap" gap={2} vAlign="center">{children}</HStack>
+      <HStack wrap="wrap" gap={2} vAlign="center">
+        {children}
+      </HStack>
     </HStack>
   );
 }
@@ -26,7 +28,11 @@ export const Panel = ({title, children, actions}) => (
     <VStack gap={3}>
       {title && (
         <HStack justify="between" vAlign="center" wrap="wrap" gap={2}>
-          <Heading level={2} accessibilityLevel={2}><Text type="large" weight="semibold">{title}</Text></Heading>
+          <Heading level={2} accessibilityLevel={2}>
+            <Text type="large" weight="semibold">
+              {title}
+            </Text>
+          </Heading>
           {actions}
         </HStack>
       )}
@@ -38,7 +44,9 @@ export const Panel = ({title, children, actions}) => (
 export const Metric = ({label, value}) => (
   <Card padding={3}>
     <VStack gap={1}>
-      <Text type="supporting" color="secondary">{label}</Text>
+      <Text type="supporting" color="secondary">
+        {label}
+      </Text>
       <Heading level={2}>{value}</Heading>
     </VStack>
   </Card>
@@ -46,12 +54,22 @@ export const Metric = ({label, value}) => (
 
 /** A centred column capped at `maxWidth`: the admin content, a public page or the sign-in card. */
 export function PageColumn({maxWidth, children, ...props}) {
-  return <VStack hAlign="center"><VStack width="100%" maxWidth={maxWidth} {...props}>{children}</VStack></VStack>;
+  return (
+    <VStack hAlign="center">
+      <VStack width="100%" maxWidth={maxWidth} {...props}>
+        {children}
+      </VStack>
+    </VStack>
+  );
 }
 
 export function Loading({error}) {
   if (error) return <Banner status="error" title={error} />;
-  return <HStack justify="center" padding={8}><Spinner /></HStack>;
+  return (
+    <HStack justify="center" padding={8}>
+      <Spinner />
+    </HStack>
+  );
 }
 
 export function Modal({isOpen, onClose, title, children, footer, width = 560}) {
@@ -60,7 +78,11 @@ export function Modal({isOpen, onClose, title, children, footer, width = 560}) {
       <VStack gap={3}>
         <DialogHeader title={title} onOpenChange={onClose} />
         {children}
-        {footer && <HStack justify="end" gap={2} wrap="wrap">{footer}</HStack>}
+        {footer && (
+          <HStack justify="end" gap={2} wrap="wrap">
+            {footer}
+          </HStack>
+        )}
       </VStack>
     </Dialog>
   );
@@ -73,10 +95,12 @@ export function Confirm({question, onConfirm, onClose, confirmLabel = 'מחיק�
       onClose={onClose}
       title="אישור"
       width={420}
-      footer={<>
-        <Button label="ביטול" onClick={onClose} />
-        <Button label={confirmLabel} variant="destructive" onClick={onConfirm} />
-      </>}
+      footer={
+        <>
+          <Button label="ביטול" onClick={onClose} />
+          <Button label={confirmLabel} variant="destructive" onClick={onConfirm} />
+        </>
+      }
     >
       <Text>{question}</Text>
     </Modal>
@@ -97,7 +121,14 @@ export function ImageField({label, value, onChange, max = 1, source = (id) => `/
   };
   return (
     <VStack gap={2}>
-      <FileInput label={label} value={null} isLoading={busy} accept="image/png,image/jpeg,image/webp" placeholder="בחירת תמונה" onChange={(files) => add(Array.isArray(files) ? files[0] : files)} />
+      <FileInput
+        label={label}
+        value={null}
+        isLoading={busy}
+        accept="image/png,image/jpeg,image/webp"
+        placeholder="בחירת תמונה"
+        onChange={(files) => add(Array.isArray(files) ? files[0] : files)}
+      />
       {ids.length > 0 && (
         <HStack gap={2} wrap="wrap">
           {ids.map((id) => (

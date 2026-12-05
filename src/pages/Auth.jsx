@@ -22,7 +22,14 @@ function Frame({title, subtitle, children}) {
 }
 
 const GoogleButton = ({label = 'כניסה עם Google'}) => (
-  <Button label={label} size="lg" icon={<Icon icon={GoogleLogoIcon} />} onClick={() => { window.location.href = '/api/auth/google'; }} />
+  <Button
+    label={label}
+    size="lg"
+    icon={<Icon icon={GoogleLogoIcon} />}
+    onClick={() => {
+      window.location.href = '/api/auth/google';
+    }}
+  />
 );
 
 /** Email and password, or Google. While no accounts exist, the old shared password. */
@@ -55,7 +62,9 @@ export function SignIn({me, onNext}) {
       <TextInput label="דוא״ל" type="email" value={email} onChange={setEmail} autoComplete="email" inputMode="email" autoCapitalize="off" />
       <TextInput label="סיסמה" type="password" value={password} onChange={setPassword} onEnter={submit} autoComplete="current-password" />
       <Button label="כניסה" variant="primary" size="lg" isDisabled={!email || !password} onClick={submit} />
-      <Text type="supporting" color="secondary">שכחתם סיסמה או החלפתם טלפון? בקשו ממנהל המערכת קישור כניסה חדש.</Text>
+      <Text type="supporting" color="secondary">
+        שכחתם סיסמה או החלפתם טלפון? בקשו ממנהל המערכת קישור כניסה חדש.
+      </Text>
     </Frame>
   );
 }
@@ -72,7 +81,12 @@ export function CodeStep({me, onDone, onCancel}) {
     onDone();
   };
   return (
-    <Frame title="אימות דו־שלבי" subtitle={useBackup ? 'הקלידו אחד מקודי הגיבוי ששמרתם.' : `פתחו את אפליקציית האימות והקלידו את הקוד בן 6 הספרות של QuoteDesk (${me.email}).`}>
+    <Frame
+      title="אימות דו־שלבי"
+      subtitle={
+        useBackup ? 'הקלידו אחד מקודי הגיבוי ששמרתם.' : `פתחו את אפליקציית האימות והקלידו את הקוד בן 6 הספרות של QuoteDesk (${me.email}).`
+      }
+    >
       <TextInput
         label={useBackup ? 'קוד גיבוי' : 'קוד אימות'}
         value={code}
@@ -85,7 +99,14 @@ export function CodeStep({me, onDone, onCancel}) {
       <CheckboxInput label="לזכור את המכשיר הזה ל־30 יום" value={remember} onChange={setRemember} />
       <Button label="אישור" variant="primary" size="lg" isDisabled={!code.trim()} onClick={submit} />
       <HStack gap={2} wrap="wrap">
-        <Button label={useBackup ? 'שימוש בקוד מהאפליקציה' : 'אין לי גישה לטלפון'} variant="ghost" onClick={() => { setUseBackup(!useBackup); setCode(''); }} />
+        <Button
+          label={useBackup ? 'שימוש בקוד מהאפליקציה' : 'אין לי גישה לטלפון'}
+          variant="ghost"
+          onClick={() => {
+            setUseBackup(!useBackup);
+            setCode('');
+          }}
+        />
         <Button label="חזרה" variant="ghost" onClick={onCancel} />
       </HStack>
     </Frame>
@@ -103,9 +124,17 @@ function BackupCodes({codes, onDone}) {
   };
   return (
     <Frame title="קודי גיבוי" subtitle="אם הטלפון יאבד, כל קוד כאן מכניס פעם אחת במקום קוד מהאפליקציה. שמרו אותם במקום בטוח.">
-      <pre className="backup-codes" dir="ltr">{text}</pre>
+      <pre className="backup-codes" dir="ltr">
+        {text}
+      </pre>
       <HStack gap={2} wrap="wrap">
-        <Button label="העתקה" onClick={async () => { await navigator.clipboard.writeText(text); notify('הקודים הועתקו'); }} />
+        <Button
+          label="העתקה"
+          onClick={async () => {
+            await navigator.clipboard.writeText(text);
+            notify('הקודים הועתקו');
+          }}
+        />
         <Button label="הורדה כקובץ" onClick={download} />
       </HStack>
       <CheckboxInput label="שמרתי את הקודים" value={saved} onChange={setSaved} />
@@ -129,13 +158,23 @@ export function EnrollStep({onDone, onCancel}) {
     if (result) setCodes(result.backupCodes);
   };
   if (codes) return <BackupCodes codes={codes} onDone={onDone} />;
-  if (!setup) return error ? <Frame title="הגדרת אימות דו־שלבי"><Banner status="error" title={error} /><Button label="חזרה לכניסה" onClick={onCancel} /></Frame> : <Loading />;
+  if (!setup)
+    return error ? (
+      <Frame title="הגדרת אימות דו־שלבי">
+        <Banner status="error" title={error} />
+        <Button label="חזרה לכניסה" onClick={onCancel} />
+      </Frame>
+    ) : (
+      <Loading />
+    );
   return (
     <Frame title="הגדרת אימות דו־שלבי" subtitle="פעם אחת בלבד, כשתי דקות. מכאן והלאה כל כניסה תבקש קוד מהטלפון.">
       <Text weight="semibold">1. התקינו בטלפון את Google Authenticator (חינם, ב־App Store או ב־Google Play).</Text>
       <Text weight="semibold">2. באפליקציה לחצו על + ואז ״סריקת קוד QR״, וסרקו:</Text>
       <img className="qr" src={setup.qr} alt="קוד QR לחיבור אפליקציית האימות" width={220} height={220} />
-      <Text type="supporting" color="secondary">לא מצליחים לסרוק? בחרו ״הזנת מפתח הגדרה״ והקלידו: <bdi dir="ltr">{setup.secret}</bdi></Text>
+      <Text type="supporting" color="secondary">
+        לא מצליחים לסרוק? בחרו ״הזנת מפתח הגדרה״ והקלידו: <bdi dir="ltr">{setup.secret}</bdi>
+      </Text>
       <Text weight="semibold">3. הקלידו את הקוד בן 6 הספרות שמופיע באפליקציה:</Text>
       <TextInput label="קוד אימות" value={code} onChange={setCode} onEnter={submit} inputMode="numeric" autoComplete="one-time-code" />
       <CheckboxInput label="לזכור את המכשיר הזה ל־30 יום" value={remember} onChange={setRemember} />
@@ -153,23 +192,46 @@ export function AcceptInvite({token}) {
   const [password, setPassword] = useState('');
   const [repeat, setRepeat] = useState('');
   useEffect(() => {
-    api(`auth/invite/${encodeURIComponent(token)}`).then((data) => { setInvite(data); setName(data.name); }, (e) => setError(e.message));
+    api(`auth/invite/${encodeURIComponent(token)}`).then(
+      (data) => {
+        setInvite(data);
+        setName(data.name);
+      },
+      (e) => setError(e.message),
+    );
   }, [token]);
   const submit = async () => {
     const ok = await attempt(() => api(`auth/invite/${encodeURIComponent(token)}`, {method: 'POST', body: {password, name}}));
     if (ok) navigate('/');
   };
-  if (error) return <Frame title="הזמנה ל־QuoteDesk"><Banner status="error" title="הקישור פג תוקף או כבר נוצל. בקשו קישור חדש ממנהל המערכת." /></Frame>;
+  if (error)
+    return (
+      <Frame title="הזמנה ל־QuoteDesk">
+        <Banner status="error" title="הקישור פג תוקף או כבר נוצל. בקשו קישור חדש ממנהל המערכת." />
+      </Frame>
+    );
   if (!invite) return <Loading />;
   const mismatch = repeat && password !== repeat;
   return (
     <Frame title="ברוכים הבאים ל־QuoteDesk" subtitle={`יצירת חשבון עבור ${invite.email}`}>
       {invite.google && <GoogleButton label="המשך עם Google" />}
-      {invite.google && <Text type="supporting" color="secondary">רק אם {invite.email} הוא חשבון Google. אחרת בחרו סיסמה:</Text>}
+      {invite.google && (
+        <Text type="supporting" color="secondary">
+          רק אם {invite.email} הוא חשבון Google. אחרת בחרו סיסמה:
+        </Text>
+      )}
       {invite.google && <Divider label="או" />}
       <TextInput label="שם" value={name} onChange={setName} />
       <TextInput label="סיסמה (8 תווים לפחות)" type="password" value={password} onChange={setPassword} autoComplete="new-password" />
-      <TextInput label="הסיסמה שוב" type="password" value={repeat} onChange={setRepeat} onEnter={submit} autoComplete="new-password" status={mismatch ? {type: 'error', message: 'הסיסמאות לא זהות'} : undefined} />
+      <TextInput
+        label="הסיסמה שוב"
+        type="password"
+        value={repeat}
+        onChange={setRepeat}
+        onEnter={submit}
+        autoComplete="new-password"
+        status={mismatch ? {type: 'error', message: 'הסיסמאות לא זהות'} : undefined}
+      />
       <Button label="המשך" variant="primary" size="lg" isDisabled={password.length < 8 || password !== repeat} onClick={submit} />
     </Frame>
   );
@@ -184,7 +246,10 @@ export function FirstAdmin() {
     if (result) window.location.href = new URL(result.inviteUrl).pathname;
   };
   return (
-    <Frame title="יצירת חשבון מנהל" subtitle="QuoteDesk עובר מסיסמה משותפת לחשבון אישי לכל אחד, עם אימות דו־שלבי. צרו קודם את חשבון המנהל שלכם, ואז הזמינו את שאר הצוות מעמוד ״משתמשים״.">
+    <Frame
+      title="יצירת חשבון מנהל"
+      subtitle="QuoteDesk עובר מסיסמה משותפת לחשבון אישי לכל אחד, עם אימות דו־שלבי. צרו קודם את חשבון המנהל שלכם, ואז הזמינו את שאר הצוות מעמוד ״משתמשים״."
+    >
       <Banner status="warning" title="מרגע יצירת החשבון הסיסמה המשותפת מפסיקה לעבוד." />
       <TextInput label="שם" value={name} onChange={setName} />
       <TextInput label="דוא״ל" type="email" value={email} onChange={setEmail} onEnter={submit} />

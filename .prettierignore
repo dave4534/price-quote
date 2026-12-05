@@ -2,3 +2,22 @@ dist/
 .data/
 .vercel/
 package-lock.json
+# Agent guidance files hold a block the Astryx CLI writes; Prettier would rewrite its plain-text layout.
+AGENTS.md
+GEMINI.md
+CLAUDE.md
+
+# Pending: files with in-flight work elsewhere (account menu thread, Postgres move).
+# They get formatted, and removed from this list, once that work lands on main.
+lib/accounts.js
+lib/auth.js
+lib/router.js
+lib/routes/
+lib/views.js
+lib/webhooks.js
+lib/store.js
+lib/data*
+lib/db/
+src/AdminApp.jsx
+src/site.css
+src/components/UserMenu.jsx

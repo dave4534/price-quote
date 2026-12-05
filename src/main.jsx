@@ -23,7 +23,11 @@ const PublicCard = named(() => import('./public/PublicPages.jsx'), 'PublicCard')
 const AcceptInvite = named(() => import('./pages/Auth.jsx'), 'AcceptInvite');
 
 // Same look as Loading in components/ui.jsx, kept here so the entry chunk stays small.
-const Fallback = () => <HStack justify="center" padding={8}><Spinner /></HStack>;
+const Fallback = () => (
+  <HStack justify="center" padding={8}>
+    <Spinner />
+  </HStack>
+);
 
 // After a new deploy the old page chunks are gone, so an open tab fails to load the
 // next page. Reload once to pick up the new build (at most once a minute, to avoid a loop).
@@ -49,7 +53,11 @@ function Notices() {
     window.addEventListener('notice', show);
     return () => window.removeEventListener('notice', show);
   }, []);
-  return <div className="toast" role="status" aria-live="polite">{notice && <Banner status={notice.status} title={notice.message} />}</div>;
+  return (
+    <div className="toast" role="status" aria-live="polite">
+      {notice && <Banner status={notice.status} title={notice.message} />}
+    </div>
+  );
 }
 
 function App() {
@@ -57,12 +65,22 @@ function App() {
   return (
     <Theme theme={theme} mode="light">
       <InternationalizationProvider locale="he-IL" dir="rtl" messages={{'he-IL': heIL}}>
-      <div className="page-root">
-      <Suspense fallback={<Fallback />}>
-      {section === 'q' ? <PublicQuote token={id} /> : section === 'd' ? <PublicDocument token={id} /> : section === 'card' ? <PublicCard slug={id} /> : section === 'invite' ? <AcceptInvite token={id} /> : <Admin section={section || 'quotes'} id={id} />}
-      </Suspense>
-      <Notices />
-      </div>
+        <div className="page-root">
+          <Suspense fallback={<Fallback />}>
+            {section === 'q' ? (
+              <PublicQuote token={id} />
+            ) : section === 'd' ? (
+              <PublicDocument token={id} />
+            ) : section === 'card' ? (
+              <PublicCard slug={id} />
+            ) : section === 'invite' ? (
+              <AcceptInvite token={id} />
+            ) : (
+              <Admin section={section || 'quotes'} id={id} />
+            )}
+          </Suspense>
+          <Notices />
+        </div>
       </InternationalizationProvider>
     </Theme>
   );

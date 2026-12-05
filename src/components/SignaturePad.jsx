@@ -9,7 +9,10 @@ export function SignaturePad({onChange}) {
 
   const point = (event) => {
     const box = canvas.current.getBoundingClientRect();
-    return [((event.clientX - box.left) * canvas.current.width) / box.width, ((event.clientY - box.top) * canvas.current.height) / box.height];
+    return [
+      ((event.clientX - box.left) * canvas.current.width) / box.width,
+      ((event.clientY - box.top) * canvas.current.height) / box.height,
+    ];
   };
   const start = (event) => {
     drawing.current = true;
@@ -39,9 +42,21 @@ export function SignaturePad({onChange}) {
 
   return (
     <VStack gap={1}>
-      <canvas ref={canvas} className="signature-pad" width="600" height="200" aria-label="אזור חתימה" onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end} />
+      <canvas
+        ref={canvas}
+        className="signature-pad"
+        width="600"
+        height="200"
+        aria-label="אזור חתימה"
+        onPointerDown={start}
+        onPointerMove={move}
+        onPointerUp={end}
+        onPointerCancel={end}
+      />
       <HStack justify="between" vAlign="center">
-        <Text type="supporting" color="secondary">חתמו עם האצבע או העכבר</Text>
+        <Text type="supporting" color="secondary">
+          חתמו עם האצבע או העכבר
+        </Text>
         <Button label="ניקוי" size="sm" variant="ghost" onClick={clear} />
       </HStack>
     </VStack>

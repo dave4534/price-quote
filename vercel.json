@@ -17,7 +17,5 @@
       "destination": "/index.html"
     }
   ],
-  "regions": [
-    "fra1"
-  ]
+  "regions": ["fra1"]
 }

@@ -18,7 +18,9 @@ export default function Templates() {
       <PageHeader title="תבניות" subtitle="בחרו תבנית ופתחו ממנה הצעה מוכנה למילוי">
         <Button label="תבנית חדשה" variant="primary" onClick={() => navigate('/templates/new')} />
       </PageHeader>
-      {!templates.data ? <Loading error={templates.error} /> : templates.data.length === 0 ? (
+      {!templates.data ? (
+        <Loading error={templates.error} />
+      ) : templates.data.length === 0 ? (
         <EmptyState title="אין עדיין תבניות" description="צרו תבנית, או שמרו הצעה קיימת כתבנית." />
       ) : (
         <Grid columns={{minWidth: 260}} gap={4}>
@@ -30,7 +32,10 @@ export default function Templates() {
                 <VStack gap={3} height="100%" justify="between">
                   <VStack gap={1}>
                     <Heading level={3}>{t.name || t.title}</Heading>
-                    <Text type="supporting" color="secondary">{lines ? `${lines} שורות שירות` : 'ללא שורות שירות'}{total ? ` · ${money(total)}` : ''}</Text>
+                    <Text type="supporting" color="secondary">
+                      {lines ? `${lines} שורות שירות` : 'ללא שורות שירות'}
+                      {total ? ` · ${money(total)}` : ''}
+                    </Text>
                   </VStack>
                   <HStack gap={2}>
                     <Button label="הצעה מתבנית" variant="primary" onClick={() => setFrom(t.id)} />

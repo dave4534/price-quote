@@ -8,16 +8,32 @@ import {whatsappNumber} from '../../shared/model.js';
 /** The card as visitors see it; also used as the live preview while editing. */
 export default function CardView({card, image, onAction = () => {}, preview = false}) {
   const link = (label, href, event, variant = 'secondary') =>
-    href ? <Button label={label} variant={variant} size="lg" width="100%" href={preview ? undefined : href} target={href.startsWith('http') ? '_blank' : undefined} onClick={() => onAction(event)} /> : null;
+    href ? (
+      <Button
+        label={label}
+        variant={variant}
+        size="lg"
+        width="100%"
+        href={preview ? undefined : href}
+        target={href.startsWith('http') ? '_blank' : undefined}
+        onClick={() => onAction(event)}
+      />
+    ) : null;
   return (
     <VStack gap={3} hAlign="center" className="biz-card">
       <div className="cover" style={{background: card.color || '#0b1636'}}>
         {card.coverId && <img src={image(card.coverId)} alt="" />}
       </div>
-      <div className="logo-ring">{card.logoId ? <img src={image(card.logoId)} alt="" /> : <Heading level={2}>{(card.name || '?').slice(0, 2)}</Heading>}</div>
+      <div className="logo-ring">
+        {card.logoId ? <img src={image(card.logoId)} alt="" /> : <Heading level={2}>{(card.name || '?').slice(0, 2)}</Heading>}
+      </div>
       <VStack gap={1} hAlign="center" paddingInline={4}>
         <Heading level={1}>{card.name || 'שם העסק'}</Heading>
-        {card.tagline && <Text color="secondary" justify="center">{card.tagline}</Text>}
+        {card.tagline && (
+          <Text color="secondary" justify="center">
+            {card.tagline}
+          </Text>
+        )}
       </VStack>
       <VStack gap={2} paddingInline={4} width="100%">
         <Grid columns={3} gap={2}>
@@ -35,10 +51,30 @@ export default function CardView({card, image, onAction = () => {}, preview = fa
         </HStack>
       </VStack>
       <VStack gap={3} paddingInline={4} width="100%" paddingBlockEnd={6}>
-        {card.services && <VStack gap={1}><Heading level={3}>שירותים</Heading><Text className="pre">{card.services}</Text></VStack>}
-        {card.about && <VStack gap={1}><Heading level={3}>אודות</Heading><Text className="pre">{card.about}</Text></VStack>}
-        {card.address && <Text type="supporting" color="secondary">{card.address}</Text>}
-        {card.galleryIds?.length > 0 && <Grid columns={{minWidth: 120}} gap={2}>{card.galleryIds.map((id) => <img key={id} className="gallery" src={image(id)} alt="" />)}</Grid>}
+        {card.services && (
+          <VStack gap={1}>
+            <Heading level={3}>שירותים</Heading>
+            <Text className="pre">{card.services}</Text>
+          </VStack>
+        )}
+        {card.about && (
+          <VStack gap={1}>
+            <Heading level={3}>אודות</Heading>
+            <Text className="pre">{card.about}</Text>
+          </VStack>
+        )}
+        {card.address && (
+          <Text type="supporting" color="secondary">
+            {card.address}
+          </Text>
+        )}
+        {card.galleryIds?.length > 0 && (
+          <Grid columns={{minWidth: 120}} gap={2}>
+            {card.galleryIds.map((id) => (
+              <img key={id} className="gallery" src={image(id)} alt="" />
+            ))}
+          </Grid>
+        )}
       </VStack>
     </VStack>
   );

@@ -10,7 +10,11 @@ import {PageHeader, Panel} from '../components/ui.jsx';
 
 const base = window.location.origin;
 
-const Code = ({children, language = 'bash'}) => <VStack dir="ltr"><CodeBlock code={children} language={language} width="100%" isWrapped /></VStack>;
+const Code = ({children, language = 'bash'}) => (
+  <VStack dir="ltr">
+    <CodeBlock code={children} language={language} width="100%" isWrapped />
+  </VStack>
+);
 
 const examples = {
   curl: `# List templates
@@ -83,33 +87,61 @@ export default function ApiDocs() {
         <Button label="קובץ OpenAPI" href="/api/openapi.json" target="_blank" />
       </PageHeader>
       <VStack gap={4} dir="ltr">
-          <Panel title="Basics">
-            <Text>Base URL: {base}/api/v1</Text>
-            <Text>Send the API key on every request as a header: Authorization: Bearer YOUR_API_KEY. Keep it in a Worker secret, never in code or in a browser.</Text>
-            <Text>Requests and responses are JSON. Success returns {'{"data": …}'}, failure returns {'{"error": "…"}'} with a 4xx or 5xx status. Dates are YYYY-MM-DD, amounts are in shekels. Uploads are limited to 4 MB.</Text>
+        <Panel title="Basics">
+          <Text>Base URL: {base}/api/v1</Text>
+          <Text>
+            Send the API key on every request as a header: Authorization: Bearer YOUR_API_KEY. Keep it in a Worker secret, never in code or
+            in a browser.
+          </Text>
+          <Text>
+            Requests and responses are JSON. Success returns {'{"data": …}'}, failure returns {'{"error": "…"}'} with a 4xx or 5xx status.
+            Dates are YYYY-MM-DD, amounts are in shekels. Uploads are limited to 4 MB.
+          </Text>
+        </Panel>
+        {groups.map((group) => (
+          <Panel key={group} title={group}>
+            <VStack className="scroll-x">
+              <Table
+                idKey="key"
+                data={endpoints
+                  .filter(([g]) => g === group)
+                  .map(([, method, path, summary]) => ({key: method + path, method, path, summary}))}
+                columns={[
+                  {
+                    key: 'method',
+                    header: 'Method',
+                    renderCell: (e) => (
+                      <Badge
+                        label={e.method.toUpperCase()}
+                        variant={{get: 'blue', post: 'green', patch: 'orange', delete: 'red'}[e.method]}
+                      />
+                    ),
+                  },
+                  {key: 'path', header: 'Path', renderCell: (e) => <Text type="code">{e.path}</Text>},
+                  {key: 'summary', header: 'What it does'},
+                ]}
+              />
+            </VStack>
           </Panel>
-          {groups.map((group) => (
-            <Panel key={group} title={group}>
-              <VStack className="scroll-x">
-                <Table
-                  idKey="key"
-                  data={endpoints.filter(([g]) => g === group).map(([, method, path, summary]) => ({key: method + path, method, path, summary}))}
-                  columns={[
-                    {key: 'method', header: 'Method', renderCell: (e) => <Badge label={e.method.toUpperCase()} variant={{get: 'blue', post: 'green', patch: 'orange', delete: 'red'}[e.method]} />},
-                    {key: 'path', header: 'Path', renderCell: (e) => <Text type="code">{e.path}</Text>},
-                    {key: 'summary', header: 'What it does'},
-                  ]}
-                />
-              </VStack>
-            </Panel>
-          ))}
-          <Panel title="Examples with curl"><Code>{examples.curl}</Code></Panel>
-          <Panel title="Cloudflare Worker: create quotes"><Code language="javascript">{examples.worker}</Code></Panel>
-          <Panel title="Webhooks">
-            <Text>Set an https address in Settings. Each event is a POST with {'{event, sentAt, data}'} and the header X-QuoteDesk-Signature: sha256=HMAC of the raw body. Delivery is attempted once with a 4 second timeout, so reconcile important state with a GET.</Text>
-            <HStack gap={1} wrap="wrap">{webhookEvents.map((event) => <Badge key={event} label={event} />)}</HStack>
-            <Code language="javascript">{examples.webhook}</Code>
-          </Panel>
+        ))}
+        <Panel title="Examples with curl">
+          <Code>{examples.curl}</Code>
+        </Panel>
+        <Panel title="Cloudflare Worker: create quotes">
+          <Code language="javascript">{examples.worker}</Code>
+        </Panel>
+        <Panel title="Webhooks">
+          <Text>
+            Set an https address in Settings. Each event is a POST with {'{event, sentAt, data}'} and the header X-QuoteDesk-Signature:
+            sha256=HMAC of the raw body. Delivery is attempted once with a 4 second timeout, so reconcile important state with a GET.
+          </Text>
+          <HStack gap={1} wrap="wrap">
+            {webhookEvents.map((event) => (
+              <Badge key={event} label={event} />
+            ))}
+          </HStack>
+          <Code language="javascript">{examples.webhook}</Code>
+        </Panel>
       </VStack>
     </VStack>
   );

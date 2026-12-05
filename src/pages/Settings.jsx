@@ -26,7 +26,9 @@ function SettingsForm({initial}) {
 
   return (
     <VStack gap={4}>
-      <PageHeader title="הגדרות"><Button label="שמירת הגדרות" variant="primary" onClick={save} /></PageHeader>
+      <PageHeader title="הגדרות">
+        <Button label="שמירת הגדרות" variant="primary" onClick={save} />
+      </PageHeader>
       <Panel title="העסק">
         <ImageField label="לוגו העסק" value={form.logoId} onChange={set('logoId')} />
         <Grid columns={{minWidth: 240}} gap={3}>
@@ -58,7 +60,9 @@ function SettingsForm({initial}) {
       <Panel title="Webhooks לאוטומציות">
         {field('webhookUrl', 'כתובת Webhook (https)', {type: 'url', placeholder: 'https://example.workers.dev/hooks/quotedesk'})}
         {form.webhookSecret && <TextInput label="מפתח לאימות החתימה" value={form.webhookSecret} onChange={() => {}} isReadOnly />}
-        <Text type="supporting" color="secondary">אירועים נשלחים בחתימה, צפייה ושינוי. הפרטים בעמוד ה־API.</Text>
+        <Text type="supporting" color="secondary">
+          אירועים נשלחים בחתימה, צפייה ושינוי. הפרטים בעמוד ה־API.
+        </Text>
       </Panel>
     </VStack>
   );

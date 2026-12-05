@@ -29,7 +29,14 @@ const TRIGGER = {
 const PROVIDER = {telegram: 'טלגרם', meta: 'וואטסאפ (Meta)', twilio: 'וואטסאפ (Twilio)', callmebot: 'וואטסאפ (CallMeBot)'};
 
 const when = (iso) =>
-  new Intl.DateTimeFormat('he-IL', {timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit'}).format(new Date(iso));
+  new Intl.DateTimeFormat('he-IL', {
+    timeZone: 'Asia/Jerusalem',
+    day: 'numeric',
+    month: 'numeric',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(iso));
 
 /** Left-hand panel over a backdrop: the quote itself, and its AI decision history. Internal only. */
 export default function QuotePanel({quote, onClose, onChange}) {
@@ -79,7 +86,12 @@ function QuoteTab({quote}) {
   return (
     <VStack gap={3}>
       <HStack gap={2} wrap="wrap">
-        <Button label="עריכת ההצעה" variant="primary" icon={<Icon icon={PencilSimpleIcon} />} onClick={() => navigate(`/quotes/${quote.id}`)} />
+        <Button
+          label="עריכת ההצעה"
+          variant="primary"
+          icon={<Icon icon={PencilSimpleIcon} />}
+          onClick={() => navigate(`/quotes/${quote.id}`)}
+        />
         <Text color="secondary">{`${formatDate(quote.date)} · ${money(quote.totals.total)}`}</Text>
       </HStack>
       {html.data ? <HtmlPreview html={html.data} title={`הצעת מחיר ${quote.number}`} /> : <Loading error={html.error} />}
@@ -91,7 +103,12 @@ function HistoryTab({quote, onChange}) {
   const runs = useData(`v1/quotes/${quote.id}/runs`);
   if (!runs.data) return <Loading error={runs.error} />;
   if (!runs.data.length) {
-    return <EmptyState title="אין עדיין היסטוריית החלטות" description="הצעה שנוצרת אוטומטית משיחה תציג כאן כל החלטה שה-AI קיבל: איזו תבנית נבחרה ולמה, מאיפה הגיע כל מחיר ומה צריך לבדוק." />;
+    return (
+      <EmptyState
+        title="אין עדיין היסטוריית החלטות"
+        description="הצעה שנוצרת אוטומטית משיחה תציג כאן כל החלטה שה-AI קיבל: איזו תבנית נבחרה ולמה, מאיפה הגיע כל מחיר ומה צריך לבדוק."
+      />
+    );
   }
   // Newest first; the latest run is open, older runs are collapsed.
   const ordered = [...runs.data].reverse();
@@ -132,7 +149,9 @@ function RunTitle({run, number}) {
 
 const Section = ({title, children}) => (
   <VStack gap={1}>
-    <Heading level={3}><Text weight="semibold">{title}</Text></Heading>
+    <Heading level={3}>
+      <Text weight="semibold">{title}</Text>
+    </Heading>
     {children}
   </VStack>
 );
@@ -148,7 +167,9 @@ function RunDetails({run, onFlag}) {
     <VStack gap={4} padding={2}>
       {run.calls.length > 0 && (
         <Section title="שיחות שנקראו">
-          {run.calls.map((c) => <Text key={c.id}>{`${c.id} · ${formatDate(c.date)}${c.chars ? ` · ${c.chars} תווים` : ''}`}</Text>)}
+          {run.calls.map((c) => (
+            <Text key={c.id}>{`${c.id} · ${formatDate(c.date)}${c.chars ? ` · ${c.chars} תווים` : ''}`}</Text>
+          ))}
         </Section>
       )}
       {run.template?.name && (
@@ -170,7 +191,9 @@ function RunDetails({run, onFlag}) {
       )}
       {run.changes.length > 0 && (
         <Section title="מה השתנה מההרצה הקודמת">
-          {run.changes.map((c, i) => <Text key={i}>{`${c.field}: ${c.before || '—'} ← ${c.after || '—'}`}</Text>)}
+          {run.changes.map((c, i) => (
+            <Text key={i}>{`${c.field}: ${c.before || '—'} ← ${c.after || '—'}`}</Text>
+          ))}
         </Section>
       )}
       {run.flags.length > 0 && (
@@ -194,7 +217,9 @@ function RunDetails({run, onFlag}) {
       {run.messages.length > 0 && (
         <Section title="הודעות שנשלחו">
           {run.messages.map((m, i) => (
-            <Text key={i}>{`${PROVIDER[m.provider] || m.provider}${m.via ? ` (${m.via === 'template' ? 'תבנית' : m.via})` : ''}: ${m.sent ? 'נשלחה' : `לא נשלחה${m.error ? ` · ${m.error}` : ''}`}`}</Text>
+            <Text
+              key={i}
+            >{`${PROVIDER[m.provider] || m.provider}${m.via ? ` (${m.via === 'template' ? 'תבנית' : m.via})` : ''}: ${m.sent ? 'נשלחה' : `לא נשלחה${m.error ? ` · ${m.error}` : ''}`}`}</Text>
           ))}
         </Section>
       )}

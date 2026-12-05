@@ -17,9 +17,25 @@ import {api, attempt, copy, download, navigate, useData} from '../lib/app.js';
 import {STATUS_COLOR} from './Quotes.jsx';
 
 const emptyItem = {description: '', details: '', qty: 1, price: 0};
-const blankTemplate = {name: '', title: 'הצעת מחיר', items: [emptyItem], vatMode: 'none', vatRate: 18, requireSignature: true, validityDays: 7};
+const blankTemplate = {
+  name: '',
+  title: 'הצעת מחיר',
+  items: [emptyItem],
+  vatMode: 'none',
+  vatRate: 18,
+  requireSignature: true,
+  validityDays: 7,
+};
 
-const fromSettings = (s) => ({...blankTemplate, vatRate: s.vatRate, notes: s.defaultNotes || '', terms: s.defaultTerms || '', paymentTerms: s.defaultPaymentTerms || '', about: s.defaultAbout || '', header: s.pdfHeader || ''});
+const fromSettings = (s) => ({
+  ...blankTemplate,
+  vatRate: s.vatRate,
+  notes: s.defaultNotes || '',
+  terms: s.defaultTerms || '',
+  paymentTerms: s.defaultPaymentTerms || '',
+  about: s.defaultAbout || '',
+  header: s.pdfHeader || '',
+});
 
 const Numeric = ({value, onChange, label}) => (
   <TextInput label={label} value={String(value ?? '')} onChange={(v) => /^\d*\.?\d*$/.test(v) && onChange(v)} />
@@ -32,12 +48,32 @@ function SendDialog({quote, onClose}) {
     <Modal isOpen onClose={onClose} title="שליחה ללקוח">
       <TextInput label="קישור לצפייה וחתימה" value={quote.url} onChange={() => {}} isReadOnly />
       <HStack gap={2} wrap="wrap">
-        <Button label="שליחה ב־WhatsApp" variant="primary" href={whatsappLink(quote.customer?.phone, message)} target="_blank" onClick={sent} />
-        <Button label="שליחה בדוא״ל" href={`mailto:${quote.customer?.email || ''}?subject=${encodeURIComponent(quote.title)}&body=${encodeURIComponent(message)}`} onClick={sent} />
-        <Button label="העתקת קישור" onClick={() => attempt(async () => { await copy(quote.url); await sent(); })} />
+        <Button
+          label="שליחה ב־WhatsApp"
+          variant="primary"
+          href={whatsappLink(quote.customer?.phone, message)}
+          target="_blank"
+          onClick={sent}
+        />
+        <Button
+          label="שליחה בדוא״ל"
+          href={`mailto:${quote.customer?.email || ''}?subject=${encodeURIComponent(quote.title)}&body=${encodeURIComponent(message)}`}
+          onClick={sent}
+        />
+        <Button
+          label="העתקת קישור"
+          onClick={() =>
+            attempt(async () => {
+              await copy(quote.url);
+              await sent();
+            })
+          }
+        />
         <Button label="פתיחת תצוגת לקוח" variant="ghost" href={quote.url} target="_blank" />
       </HStack>
-      <Text type="supporting" color="secondary">ההודעה נפתחת באפליקציה שלכם ונשלחת רק כשאתם לוחצים שליחה.</Text>
+      <Text type="supporting" color="secondary">
+        ההודעה נפתחת באפליקציה שלכם ונשלחת רק כשאתם לוחצים שליחה.
+      </Text>
     </Modal>
   );
 }
@@ -72,7 +108,10 @@ export default function QuoteEditor({id, isTemplate = false}) {
     if (!form) return undefined;
     let live = true;
     const timer = setTimeout(() => {
-      api('v1/preview/quote', {method: 'POST', body: form}).then((html) => live && setPreview(html), () => {});
+      api('v1/preview/quote', {method: 'POST', body: form}).then(
+        (html) => live && setPreview(html),
+        () => {},
+      );
     }, 600);
     return () => {
       live = false;
@@ -94,7 +133,11 @@ export default function QuoteEditor({id, isTemplate = false}) {
     setDirty(true);
   };
   const setCustomer = (key, value) => set('customer', {...form.customer, [key]: value});
-  const setItem = (index, key, value) => set('items', form.items.map((item, i) => (i === index ? {...item, [key]: value} : item)));
+  const setItem = (index, key, value) =>
+    set(
+      'items',
+      form.items.map((item, i) => (i === index ? {...item, [key]: value} : item)),
+    );
   const moveItem = (index) => {
     const items = [...form.items];
     [items[index - 1], items[index]] = [items[index], items[index - 1]];
@@ -130,7 +173,11 @@ export default function QuoteEditor({id, isTemplate = false}) {
 
   const chooseContact = (contactId) => {
     const contact = contacts.data?.find((c) => c.id === contactId);
-    setForm((f) => ({...f, contactId: contactId || '', customer: contact ? {name: contact.name, phone: contact.phone, email: contact.email, address: contact.address} : f.customer}));
+    setForm((f) => ({
+      ...f,
+      contactId: contactId || '',
+      customer: contact ? {name: contact.name, phone: contact.phone, email: contact.email, address: contact.address} : f.customer,
+    }));
     setDirty(true);
   };
 
@@ -143,17 +190,45 @@ export default function QuoteEditor({id, isTemplate = false}) {
         {!isTemplate && <Badge variant={STATUS_COLOR[form.status]} label={QUOTE_STATUS[form.status]} />}
         <Button label="חזרה" variant="ghost" onClick={() => (dirty && !locked ? setDialog('leave') : navigate(listPath))} />
         {!isNew && <Button label="מחיקה" variant="ghost" onClick={() => setDialog('delete')} />}
-        {!isNew && !isTemplate && <>
-          <Button label="שכפול" onClick={async () => { const q = await attempt(() => api(`v1/quotes/${id}/duplicate`, {method: 'POST'}), 'נוצר העתק'); if (q) navigate(`/quotes/${q.id}`); }} />
-          <Button label="שמירה כתבנית" onClick={() => { setTemplateName(form.title); setDialog('template'); }} />
-          <Button label="ייצוא PDF" isLoading={busy} onClick={exportPdf} />
-          <Button label="שליחה ללקוח" onClick={async () => (await saveIfNeeded()) && setDialog('send')} />
-        </>}
-        {isTemplate && !isNew && <Button label="הצעה מתבנית" onClick={async () => { const q = await attempt(() => api('v1/quotes', {method: 'POST', body: {templateId: id}})); if (q) navigate(`/quotes/${q.id}`); }} />}
+        {!isNew && !isTemplate && (
+          <>
+            <Button
+              label="שכפול"
+              onClick={async () => {
+                const q = await attempt(() => api(`v1/quotes/${id}/duplicate`, {method: 'POST'}), 'נוצר העתק');
+                if (q) navigate(`/quotes/${q.id}`);
+              }}
+            />
+            <Button
+              label="שמירה כתבנית"
+              onClick={() => {
+                setTemplateName(form.title);
+                setDialog('template');
+              }}
+            />
+            <Button label="ייצוא PDF" isLoading={busy} onClick={exportPdf} />
+            <Button label="שליחה ללקוח" onClick={async () => (await saveIfNeeded()) && setDialog('send')} />
+          </>
+        )}
+        {isTemplate && !isNew && (
+          <Button
+            label="הצעה מתבנית"
+            onClick={async () => {
+              const q = await attempt(() => api('v1/quotes', {method: 'POST', body: {templateId: id}}));
+              if (q) navigate(`/quotes/${q.id}`);
+            }}
+          />
+        )}
         {!locked && <Button label="שמירה" variant="primary" isLoading={busy} onClick={save} />}
       </PageHeader>
 
-      {locked && <Banner status="success" title={`ההצעה נחתמה על ידי ${form.signature.name} בתאריך ${formatDate(form.signature.at)}`} description="הצעה חתומה נעולה לעריכה. כדי לשנות, שכפלו אותה." />}
+      {locked && (
+        <Banner
+          status="success"
+          title={`ההצעה נחתמה על ידי ${form.signature.name} בתאריך ${formatDate(form.signature.at)}`}
+          description="הצעה חתומה נעולה לעריכה. כדי לשנות, שכפלו אותה."
+        />
+      )}
 
       <div className="editor">
         <fieldset className="plain" disabled={locked}>
@@ -164,19 +239,47 @@ export default function QuoteEditor({id, isTemplate = false}) {
                 <TextInput label="כותרת ההצעה" value={form.title || ''} onChange={(v) => set('title', v)} />
                 <TextInput label="שורה עליונה (למשל בס״ד)" value={form.header || ''} onChange={(v) => set('header', v)} />
                 <Numeric label="תוקף בימים" value={form.validityDays} onChange={(v) => set('validityDays', v)} />
-                {!isTemplate && <>
-                  <DateInput label="תאריך" value={form.date || undefined} onChange={(v) => set('date', v || '')} />
-                  <DateInput label="בתוקף עד" hasClear value={form.expiry || undefined} onChange={(v) => set('expiry', v || '')} />
-                  <DateInput label="תאריך הגעה" hasClear value={form.arrivalDate || undefined} onChange={(v) => set('arrivalDate', v || '')} />
-                  <TextInput label="שעת הגעה" placeholder="09:00" value={form.arrivalTime || ''} onChange={(v) => set('arrivalTime', v)} />
-                  <Selector label="סטטוס" value={form.status} onChange={(v) => set('status', v)} options={Object.entries(QUOTE_STATUS).filter(([k]) => k !== 'signed' || form.status === 'signed').map(([value, label]) => ({value, label}))} />
-                </>}
+                {!isTemplate && (
+                  <>
+                    <DateInput label="תאריך" value={form.date || undefined} onChange={(v) => set('date', v || '')} />
+                    <DateInput label="בתוקף עד" hasClear value={form.expiry || undefined} onChange={(v) => set('expiry', v || '')} />
+                    <DateInput
+                      label="תאריך הגעה"
+                      hasClear
+                      value={form.arrivalDate || undefined}
+                      onChange={(v) => set('arrivalDate', v || '')}
+                    />
+                    <TextInput
+                      label="שעת הגעה"
+                      placeholder="09:00"
+                      value={form.arrivalTime || ''}
+                      onChange={(v) => set('arrivalTime', v)}
+                    />
+                    <Selector
+                      label="סטטוס"
+                      value={form.status}
+                      onChange={(v) => set('status', v)}
+                      options={Object.entries(QUOTE_STATUS)
+                        .filter(([k]) => k !== 'signed' || form.status === 'signed')
+                        .map(([value, label]) => ({value, label}))}
+                    />
+                  </>
+                )}
               </Grid>
             </Panel>
 
             {!isTemplate && (
               <Panel title="לקוח">
-                <Selector label="בחירה מאנשי הקשר" hasSearch value={form.contactId || ''} onChange={chooseContact} options={[{value: '', label: 'ללא איש קשר שמור'}, ...(contacts.data || []).map((c) => ({value: c.id, label: [c.name, c.phone].filter(Boolean).join(' · ')}))]} />
+                <Selector
+                  label="בחירה מאנשי הקשר"
+                  hasSearch
+                  value={form.contactId || ''}
+                  onChange={chooseContact}
+                  options={[
+                    {value: '', label: 'ללא איש קשר שמור'},
+                    ...(contacts.data || []).map((c) => ({value: c.id, label: [c.name, c.phone].filter(Boolean).join(' · ')})),
+                  ]}
+                />
                 <Grid columns={{minWidth: 220}} gap={3}>
                   <TextInput label="שם" value={form.customer?.name || ''} onChange={(v) => setCustomer('name', v)} />
                   <TextInput label="טלפון" type="tel" value={form.customer?.phone || ''} onChange={(v) => setCustomer('phone', v)} />
@@ -189,24 +292,54 @@ export default function QuoteEditor({id, isTemplate = false}) {
             <Panel title="שירותים ומחירים">
               {form.items.map((item, i) => (
                 <VStack key={i} gap={2}>
-                  <TextArea label={`תיאור שירות ${i + 1}`} rows={2} value={item.description} onChange={(v) => setItem(i, 'description', v)} />
+                  <TextArea
+                    label={`תיאור שירות ${i + 1}`}
+                    rows={2}
+                    value={item.description}
+                    onChange={(v) => setItem(i, 'description', v)}
+                  />
                   <TextArea label="הערות והבהרות לשורה" rows={3} value={item.details} onChange={(v) => setItem(i, 'details', v)} />
                   <HStack gap={2} wrap="wrap" vAlign="end">
                     <Numeric label="כמות" value={item.qty} onChange={(v) => setItem(i, 'qty', v)} />
                     <Numeric label="מחיר" value={item.price} onChange={(v) => setItem(i, 'price', v)} />
                     <Text weight="semibold">{money((Number(item.qty) || 0) * (Number(item.price) || 0))}</Text>
                     {i > 0 && <Button label="העלאה" size="sm" variant="ghost" onClick={() => moveItem(i)} />}
-                    <Button label="הסרת שורה" size="sm" variant="ghost" onClick={() => set('items', form.items.filter((_, n) => n !== i))} />
+                    <Button
+                      label="הסרת שורה"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() =>
+                        set(
+                          'items',
+                          form.items.filter((_, n) => n !== i),
+                        )
+                      }
+                    />
                   </HStack>
                   <Divider />
                 </VStack>
               ))}
-              <HStack><Button label="הוספת שורה" onClick={() => set('items', [...form.items, {...emptyItem}])} /></HStack>
+              <HStack>
+                <Button label="הוספת שורה" onClick={() => set('items', [...form.items, {...emptyItem}])} />
+              </HStack>
               <Grid columns={{minWidth: 200}} gap={3}>
-                <Selector label="מע״מ" value={form.vatMode || 'none'} onChange={(v) => set('vatMode', v)} options={Object.entries(VAT_MODES).map(([value, label]) => ({value, label}))} />
+                <Selector
+                  label="מע״מ"
+                  value={form.vatMode || 'none'}
+                  onChange={(v) => set('vatMode', v)}
+                  options={Object.entries(VAT_MODES).map(([value, label]) => ({value, label}))}
+                />
                 <Numeric label="שיעור מע״מ %" value={form.vatRate} onChange={(v) => set('vatRate', v)} />
                 <Numeric label="הנחה" value={form.discount || ''} onChange={(v) => set('discount', v)} />
-                <Selector label="סוג הנחה" value={form.discountType || 'amount'} onChange={(v) => set('discountType', v)} options={[{value: 'amount', label: 'בשקלים'}, {value: 'percent', label: 'באחוזים'}]} />
+                <Selector
+                  label="סוג הנחה"
+                  value={form.discountType || 'amount'}
+                  onChange={(v) => set('discountType', v)}
+                  options={[
+                    {value: 'amount', label: 'בשקלים'},
+                    {value: 'percent', label: 'באחוזים'},
+                  ]}
+                />
               </Grid>
             </Panel>
 
@@ -219,38 +352,85 @@ export default function QuoteEditor({id, isTemplate = false}) {
 
             <Panel title="תמונות וחתימה">
               <ImageField label="תמונות להצעה (עד 3)" max={3} value={form.imageIds} onChange={(v) => set('imageIds', v)} />
-              <CheckboxInput label="הלקוח חותם דיגיטלית" value={form.requireSignature !== false} onChange={(v) => set('requireSignature', v)} />
+              <CheckboxInput
+                label="הלקוח חותם דיגיטלית"
+                value={form.requireSignature !== false}
+                onChange={(v) => set('requireSignature', v)}
+              />
             </Panel>
           </VStack>
         </fieldset>
 
         <VStack gap={3}>
           <Panel title="סיכום">
-            {sum.discount > 0 && <HStack justify="between"><Text>הנחה</Text><Text>{money(-sum.discount)}</Text></HStack>}
-            <HStack justify="between"><Text>לפני מע״מ</Text><Text>{money(form.vatMode === 'included' ? sum.total - sum.vat : sum.net)}</Text></HStack>
-            {form.vatMode !== 'none' && <HStack justify="between"><Text>מע״מ {sum.vatRate}%</Text><Text>{money(sum.vat)}</Text></HStack>}
+            {sum.discount > 0 && (
+              <HStack justify="between">
+                <Text>הנחה</Text>
+                <Text>{money(-sum.discount)}</Text>
+              </HStack>
+            )}
+            <HStack justify="between">
+              <Text>לפני מע״מ</Text>
+              <Text>{money(form.vatMode === 'included' ? sum.total - sum.vat : sum.net)}</Text>
+            </HStack>
+            {form.vatMode !== 'none' && (
+              <HStack justify="between">
+                <Text>מע״מ {sum.vatRate}%</Text>
+                <Text>{money(sum.vat)}</Text>
+              </HStack>
+            )}
             <Divider />
-            <HStack justify="between"><Heading level={3}>סה״כ</Heading><Heading level={3}>{money(sum.total)}</Heading></HStack>
+            <HStack justify="between">
+              <Heading level={3}>סה״כ</Heading>
+              <Heading level={3}>{money(sum.total)}</Heading>
+            </HStack>
           </Panel>
           {preview ? <HtmlPreview title="תצוגה מקדימה של ה־PDF" html={preview} /> : <Loading />}
         </VStack>
       </div>
 
-      {dialog === 'send' && <SendDialog quote={form} onClose={() => { setDialog(''); record.reload(); }} />}
+      {dialog === 'send' && (
+        <SendDialog
+          quote={form}
+          onClose={() => {
+            setDialog('');
+            record.reload();
+          }}
+        />
+      )}
       <Modal
         isOpen={dialog === 'template'}
         onClose={() => setDialog('')}
         title="שמירה כתבנית"
-        footer={<Button label="שמירת תבנית" variant="primary" onClick={async () => { if (await saveIfNeeded() && await attempt(() => api(`v1/quotes/${id}/save-as-template`, {method: 'POST', body: {name: templateName}}), 'התבנית נשמרה')) setDialog(''); }} />}
+        footer={
+          <Button
+            label="שמירת תבנית"
+            variant="primary"
+            onClick={async () => {
+              if (
+                (await saveIfNeeded()) &&
+                (await attempt(() => api(`v1/quotes/${id}/save-as-template`, {method: 'POST', body: {name: templateName}}), 'התבנית נשמרה'))
+              )
+                setDialog('');
+            }}
+          />
+        }
       >
         <TextInput label="שם התבנית" value={templateName} onChange={setTemplateName} />
       </Modal>
       <Confirm
         question={dialog === 'delete' ? 'למחוק לצמיתות? לא ניתן לשחזר.' : ''}
         onClose={() => setDialog('')}
-        onConfirm={async () => { if (await attempt(() => api(`v1/${kind}/${id}`, {method: 'DELETE'}), 'נמחק')) navigate(listPath); }}
+        onConfirm={async () => {
+          if (await attempt(() => api(`v1/${kind}/${id}`, {method: 'DELETE'}), 'נמחק')) navigate(listPath);
+        }}
       />
-      <Confirm question={dialog === 'leave' ? 'יש שינויים שלא נשמרו. לצאת בלי לשמור?' : ''} confirmLabel="יציאה" onClose={() => setDialog('')} onConfirm={() => navigate(listPath)} />
+      <Confirm
+        question={dialog === 'leave' ? 'יש שינויים שלא נשמרו. לצאת בלי לשמור?' : ''}
+        confirmLabel="יציאה"
+        onClose={() => setDialog('')}
+        onConfirm={() => navigate(listPath)}
+      />
     </VStack>
   );
 }

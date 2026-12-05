@@ -10,8 +10,12 @@ import {TextInput} from '@astryxdesign/core/TextInput';
 import {Confirm, Loading, Modal, PageHeader, Panel} from '../components/ui.jsx';
 import {api, attempt, notify, useData} from '../lib/app.js';
 
-const ROLES = [{value: 'member', label: 'צוות'}, {value: 'admin', label: 'מנהל'}];
-const when = (iso) => (iso ? new Intl.DateTimeFormat('he-IL', {dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Jerusalem'}).format(new Date(iso)) : '—');
+const ROLES = [
+  {value: 'member', label: 'צוות'},
+  {value: 'admin', label: 'מנהל'},
+];
+const when = (iso) =>
+  iso ? new Intl.DateTimeFormat('he-IL', {dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Jerusalem'}).format(new Date(iso)) : '—';
 
 /** Shows a one-time invite link to copy and send (WhatsApp or email). */
 function InviteLink({link, name, onClose}) {
@@ -21,10 +25,22 @@ function InviteLink({link, name, onClose}) {
       isOpen
       onClose={onClose}
       title="קישור הזמנה"
-      footer={<>
-        <Button label="שליחה בוואטסאפ" onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener')} />
-        <Button label="העתקת הקישור" variant="primary" onClick={async () => { await navigator.clipboard.writeText(link); notify('הקישור הועתק'); }} />
-      </>}
+      footer={
+        <>
+          <Button
+            label="שליחה בוואטסאפ"
+            onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener')}
+          />
+          <Button
+            label="העתקת הקישור"
+            variant="primary"
+            onClick={async () => {
+              await navigator.clipboard.writeText(link);
+              notify('הקישור הועתק');
+            }}
+          />
+        </>
+      }
     >
       <Text>שלחו את הקישור הזה לאדם עצמו. הוא תקף ל־7 ימים ועובד פעם אחת. דרכו בוחרים סיסמה (או Google) ומחברים אפליקציית אימות.</Text>
       <TextInput label="קישור" value={link} onChange={() => {}} isReadOnly controlStyle={{direction: 'ltr'}} />
@@ -74,15 +90,31 @@ export default function Users({me}) {
   const columns = [
     {key: 'name', header: 'שם', renderCell: (u) => u.name || '—'},
     {key: 'email', header: 'דוא״ל', renderCell: (u) => <bdi>{u.email}</bdi>},
-    {key: 'role', header: 'תפקיד', renderCell: (u) => <Selector label="תפקיד" isLabelHidden size="sm" value={u.role} options={ROLES} onChange={(role) => setRole(u, role)} />},
-    {key: 'status', header: 'מצב', renderCell: (u) => <Badge label={u.status === 'active' ? 'פעיל' : 'ממתין להצטרפות'} variant={u.status === 'active' ? 'success' : 'warning'} />},
+    {
+      key: 'role',
+      header: 'תפקיד',
+      renderCell: (u) => (
+        <Selector label="תפקיד" isLabelHidden size="sm" value={u.role} options={ROLES} onChange={(role) => setRole(u, role)} />
+      ),
+    },
+    {
+      key: 'status',
+      header: 'מצב',
+      renderCell: (u) => (
+        <Badge label={u.status === 'active' ? 'פעיל' : 'ממתין להצטרפות'} variant={u.status === 'active' ? 'success' : 'warning'} />
+      ),
+    },
     {key: 'lastSignInAt', header: 'כניסה אחרונה', renderCell: (u) => when(u.lastSignInAt)},
     {
       key: 'actions',
       header: 'פעולות',
       renderCell: (u) => (
         <HStack gap={1}>
-          <Button label={u.status === 'active' ? 'איפוס כניסה' : 'קישור חדש'} size="sm" onClick={() => setConfirm({user: u, kind: 'reset'})} />
+          <Button
+            label={u.status === 'active' ? 'איפוס כניסה' : 'קישור חדש'}
+            size="sm"
+            onClick={() => setConfirm({user: u, kind: 'reset'})}
+          />
           {u.id !== me.id && <Button label="הסרה" size="sm" variant="ghost" onClick={() => setConfirm({user: u, kind: 'remove'})} />}
         </HStack>
       ),
@@ -94,7 +126,9 @@ export default function Users({me}) {
       <PageHeader title="משתמשים" subtitle="מי יכול להיכנס ל־QuoteDesk. כל אחד נכנס עם דוא״ל וסיסמה או Google, ועם קוד מאפליקציית אימות.">
         <Button label="הזמנת משתמש" variant="primary" onClick={() => setForm({name: '', email: '', role: 'member'})} />
       </PageHeader>
-      {!users.data ? <Loading error={users.error} /> : (
+      {!users.data ? (
+        <Loading error={users.error} />
+      ) : (
         <VStack className="scroll-x">
           <Table data={users.data} columns={columns} idKey="id" emptyState={<Text>אין משתמשים.</Text>} />
         </VStack>
@@ -102,7 +136,14 @@ export default function Users({me}) {
       <Panel title="קודי הגיבוי שלי">
         <Text color="secondary">אם איבדתם את קודי הגיבוי, צרו חדשים. הקודים הישנים יפסיקו לעבוד.</Text>
         <HStack gap={2} vAlign="end" wrap="wrap">
-          <TextInput label="קוד מאפליקציית האימות" value={code} onChange={setCode} inputMode="numeric" autoComplete="one-time-code" onEnter={newCodes} />
+          <TextInput
+            label="קוד מאפליקציית האימות"
+            value={code}
+            onChange={setCode}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            onEnter={newCodes}
+          />
           <Button label="יצירת קודים חדשים" isDisabled={code.replace(/\D/g, '').length !== 6} onClick={newCodes} />
         </HStack>
       </Panel>
@@ -111,28 +152,58 @@ export default function Users({me}) {
           isOpen
           onClose={() => setForm(null)}
           title="הזמנת משתמש"
-          footer={<>
-            <Button label="ביטול" onClick={() => setForm(null)} />
-            <Button label="יצירת קישור הזמנה" variant="primary" isDisabled={!form.email.includes('@')} onClick={create} />
-          </>}
+          footer={
+            <>
+              <Button label="ביטול" onClick={() => setForm(null)} />
+              <Button label="יצירת קישור הזמנה" variant="primary" isDisabled={!form.email.includes('@')} onClick={create} />
+            </>
+          }
         >
           <TextInput label="שם" value={form.name} onChange={(name) => setForm({...form, name})} />
-          <TextInput label="דוא״ל (אם יש לו Google, אותו דוא״ל של Google)" type="email" value={form.email} onChange={(email) => setForm({...form, email})} isRequired />
+          <TextInput
+            label="דוא״ל (אם יש לו Google, אותו דוא״ל של Google)"
+            type="email"
+            value={form.email}
+            onChange={(email) => setForm({...form, email})}
+            isRequired
+          />
           <Selector label="תפקיד" value={form.role} onChange={(role) => setForm({...form, role})} options={ROLES} />
-          <Text type="supporting" color="secondary">מנהל יכול גם להזמין, לאפס ולהסיר משתמשים.</Text>
+          <Text type="supporting" color="secondary">
+            מנהל יכול גם להזמין, לאפס ולהסיר משתמשים.
+          </Text>
         </Modal>
       )}
       {invite && <InviteLink link={invite.link} name={invite.name} onClose={() => setInvite(null)} />}
       {codes && (
-        <Modal isOpen onClose={() => setCodes(null)} title="קודי גיבוי חדשים" footer={<Button label="העתקה" variant="primary" onClick={async () => { await navigator.clipboard.writeText(codes.join('\n')); notify('הקודים הועתקו'); }} />}>
+        <Modal
+          isOpen
+          onClose={() => setCodes(null)}
+          title="קודי גיבוי חדשים"
+          footer={
+            <Button
+              label="העתקה"
+              variant="primary"
+              onClick={async () => {
+                await navigator.clipboard.writeText(codes.join('\n'));
+                notify('הקודים הועתקו');
+              }}
+            />
+          }
+        >
           <Banner status="warning" title="שמרו אותם עכשיו. הם לא יוצגו שוב." />
-          <pre className="backup-codes" dir="ltr">{codes.join('\n')}</pre>
+          <pre className="backup-codes" dir="ltr">
+            {codes.join('\n')}
+          </pre>
         </Modal>
       )}
       <Confirm
-        question={confirm ? (confirm.kind === 'remove'
-          ? `להסיר את ${confirm.user.name || confirm.user.email}? הוא ינותק מיד.`
-          : `לאפס את הכניסה של ${confirm.user.name || confirm.user.email}? הסיסמה ואפליקציית האימות יימחקו, הוא ינותק מכל המכשירים ויקבל קישור הזמנה חדש.`) : ''}
+        question={
+          confirm
+            ? confirm.kind === 'remove'
+              ? `להסיר את ${confirm.user.name || confirm.user.email}? הוא ינותק מיד.`
+              : `לאפס את הכניסה של ${confirm.user.name || confirm.user.email}? הסיסמה ואפליקציית האימות יימחקו, הוא ינותק מכל המכשירים ויקבל קישור הזמנה חדש.`
+            : ''
+        }
         confirmLabel={confirm?.kind === 'remove' ? 'הסרה' : 'איפוס'}
         onClose={() => setConfirm(null)}
         onConfirm={run}
