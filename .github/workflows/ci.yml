@@ -15,5 +15,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      # Files with in-flight work are skipped via .prettierignore until they are formatted.
+      - run: npm run format:check
       - run: npm test
       - run: npm run build
