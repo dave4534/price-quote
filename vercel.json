@@ -17,5 +17,6 @@
       "destination": "/index.html"
     }
   ],
-  "regions": ["fra1"]
+  "regions": ["fra1"],
+  "crons": [{"path": "/api/cron/backup", "schedule": "30 1 * * *"}]
 }
