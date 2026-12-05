@@ -5,6 +5,7 @@ body { margin: 0; direction: rtl; background: #fff; }
 .content { max-width: 84rem; margin-inline: auto; }
 .scroll-x { overflow-x: auto; }
 .scroll-x table { min-width: 42rem; }
+.row-link { cursor: pointer; }
 /* Astryx tables bleed into the card padding with negative margins; inside our own
    scroll wrapper that made a 48px horizontal scroll on every table. */
 .scroll-x > .astryx-table-scroll-wrapper { margin-inline: 0; width: auto; }

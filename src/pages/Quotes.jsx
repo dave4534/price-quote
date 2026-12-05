@@ -1,16 +1,20 @@
-import React, {useState} from 'react';
+import React, {useMemo, useState} from 'react';
 import {Badge} from '@astryxdesign/core/Badge';
 import {Button} from '@astryxdesign/core/Button';
 import {Grid} from '@astryxdesign/core/Grid';
+import {MoreMenu} from '@astryxdesign/core/MoreMenu';
 import {HStack, VStack} from '@astryxdesign/core/Layout';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 import {Selector} from '@astryxdesign/core/Selector';
-import {Table} from '@astryxdesign/core/Table';
+import {pixel, Table} from '@astryxdesign/core/Table';
 import {Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {formatDate, money, QUOTE_STATUS} from '../../shared/model.js';
 import {Loading, Metric, Modal, PageHeader} from '../components/ui.jsx';
+import {EyeIcon} from '@phosphor-icons/react/dist/csr/Eye';
+import {PencilSimpleIcon} from '@phosphor-icons/react/dist/csr/PencilSimple';
 import {attempt, api, navigate, useData} from '../lib/app.js';
+import QuotePanel from './QuotePanel.jsx';
 
 export const STATUS_COLOR = {draft: 'neutral', to_send: 'warning', awaiting_signature: 'info', signed: 'success', declined: 'error'};
 
@@ -65,7 +69,28 @@ export default function Quotes() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('all');
   const [creating, setCreating] = useState(false);
+  const [openId, setOpenId] = useState(null);
   const all = quotes.data || [];
+  const opened = all.find((q) => q.id === openId) || null;
+  // Clicking anywhere on a row opens its panel; buttons and menus inside the row keep their own action.
+  const rowClick = useMemo(
+    () => ({
+      rowModel: 'flat',
+      transformBodyRow: (props, item) => ({
+        ...props,
+        htmlProps: {
+          ...props.htmlProps,
+          className: [props.htmlProps?.className, 'row-link'].filter(Boolean).join(' '),
+          onClick: (event) => {
+            props.htmlProps?.onClick?.(event);
+            if (!event.currentTarget.contains(event.target) || event.target.closest('button, a, input, [role="menu"]')) return;
+            setOpenId(item.id);
+          },
+        },
+      }),
+    }),
+    [],
+  );
   const sum = (list) => money(list.reduce((total, q) => total + q.totals.total, 0));
   const by = (key) => all.filter((q) => q.status === key);
   const shown = all.filter(
@@ -73,13 +98,28 @@ export default function Quotes() {
   );
 
   const columns = [
-    {key: 'number', header: 'מס׳', renderCell: (q) => <Button label={`#${q.number}`} variant="ghost" size="sm" onClick={() => navigate(`/quotes/${q.id}`)} />},
+    {key: 'number', header: 'מס׳', renderCell: (q) => <Button label={`#${q.number}`} variant="ghost" size="sm" onClick={() => setOpenId(q.id)} />},
     {key: 'customer', header: 'לקוח', renderCell: (q) => q.customer?.name || '—'},
-    {key: 'title', header: 'כותרת ההצעה', renderCell: (q) => <Button label={q.title || 'ללא כותרת'} variant="ghost" size="sm" onClick={() => navigate(`/quotes/${q.id}`)} />},
+    {key: 'title', header: 'כותרת ההצעה', renderCell: (q) => <Button label={q.title || 'ללא כותרת'} variant="ghost" size="sm" onClick={() => setOpenId(q.id)} />},
     {key: 'date', header: 'תאריך', renderCell: (q) => formatDate(q.date)},
     {key: 'status', header: 'סטטוס', renderCell: (q) => <Badge variant={STATUS_COLOR[q.status]} label={QUOTE_STATUS[q.status]} />},
     {key: 'views', header: 'צפיות', renderCell: (q) => q.views || '—'},
     {key: 'total', header: 'סכום', renderCell: (q) => <Text weight="semibold">{money(q.totals.total)}</Text>},
+    {
+      key: 'actions',
+      header: '',
+      width: pixel(56),
+      renderCell: (q) => (
+        <MoreMenu
+          label={`פעולות להצעה ${q.number}`}
+          size="sm"
+          items={[
+            {label: 'צפייה בפריט', icon: <EyeIcon />, onClick: () => setOpenId(q.id)},
+            {label: 'עריכה', icon: <PencilSimpleIcon />, onClick: () => navigate(`/quotes/${q.id}`)},
+          ]}
+        />
+      ),
+    },
   ];
 
   return (
@@ -103,10 +143,11 @@ export default function Quotes() {
           <TextInput label="חיפוש הצעות" isLabelHidden value={search} onChange={setSearch} placeholder="חיפוש לפי לקוח, כותרת או מספר" />
         </HStack>
         <div className="scroll-x">
-          <Table data={shown} columns={columns} idKey="id" hasHover emptyState={<Text>לא נמצאו הצעות מחיר.</Text>} />
+          <Table data={shown} columns={columns} idKey="id" hasHover plugins={{rowClick}} emptyState={<Text>לא נמצאו הצעות מחיר.</Text>} />
         </div>
       </>}
       {creating && <NewQuoteDialog isOpen onClose={() => setCreating(false)} />}
+      <QuotePanel quote={opened} onClose={() => setOpenId(null)} onChange={quotes.reload} />
     </VStack>
   );
 }
