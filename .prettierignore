@@ -18,6 +18,7 @@ lib/webhooks.js
 lib/store.js
 lib/data*
 lib/db/
+test/api-records.test.js
 src/AdminApp.jsx
 src/site.css
 src/components/UserMenu.jsx
