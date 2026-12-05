@@ -1,9 +1,6 @@
 import React, {Suspense, lazy, useEffect, useState} from 'react';
 import {AppShell} from '@astryxdesign/core/AppShell';
-import {Button} from '@astryxdesign/core/Button';
-import {VStack} from '@astryxdesign/core/Layout';
 import {SideNav, SideNavHeading, SideNavItem, SideNavSection} from '@astryxdesign/core/SideNav';
-import {Text} from '@astryxdesign/core/Text';
 import {CodeIcon} from '@phosphor-icons/react/dist/csr/Code';
 import {CreditCardIcon} from '@phosphor-icons/react/dist/csr/CreditCard';
 import {FileTextIcon} from '@phosphor-icons/react/dist/csr/FileText';
@@ -14,6 +11,7 @@ import {NotePencilIcon} from '@phosphor-icons/react/dist/csr/NotePencil';
 import {UsersIcon} from '@phosphor-icons/react/dist/csr/Users';
 import {UsersThreeIcon} from '@phosphor-icons/react/dist/csr/UsersThree';
 import {Loading, PageColumn} from './components/ui.jsx';
+import UserMenu from './components/UserMenu.jsx';
 import {api, attempt, navigate} from './lib/app.js';
 import {CodeStep, EnrollStep, FirstAdmin, SignIn} from './pages/Auth.jsx';
 
@@ -59,6 +57,7 @@ function Screen({section, id, me}) {
 
 export default function Admin({section, id}) {
   const [me, setMe] = useState(null);
+  const [isCollapsed, setIsCollapsed] = useState(false);
   const refresh = () => api('auth/me').then(setMe, () => setMe({state: 'signed-out'}));
   useEffect(() => {
     refresh();
@@ -81,9 +80,16 @@ export default function Admin({section, id}) {
   const current = items.some(([key]) => key === section) ? section : 'quotes';
   const nav = (
     <SideNav
-      collapsible
+      collapsible={{isCollapsed, onCollapsedChange: setIsCollapsed}}
       header={<SideNavHeading heading="QuoteDesk" subheading="ניהול העסק" />}
-      footer={<VStack gap={1}><Text type="supporting" color="secondary">{me.user?.name || me.user?.email}</Text><Button label="התנתקות" variant="ghost" onClick={async () => { await attempt(() => api('auth/logout', {method: 'POST'})); refresh(); }} /></VStack>}
+      footer={me.user && (
+        <UserMenu
+          user={me.user}
+          isCollapsed={isCollapsed}
+          onChanged={refresh}
+          onSignOut={async () => { await attempt(() => api('auth/logout', {method: 'POST'})); refresh(); }}
+        />
+      )}
     >
       <SideNavSection title="ניהול" isHeaderHidden>
         {items.map(([key, label, icon]) => (
