@@ -34,3 +34,8 @@ RULES:
   upgrade --from <old version> --apply   run after a dependency bump
 To remove this block, run `astryx init --remove-agents`, which removes it from the agent files at the project root and in the folder you run it in; from any other file it leaves, delete everything from ASTRYX:START to ASTRYX:END.
 <!-- ASTRYX:END -->
+
+## Icons
+
+- Use Phosphor icons (`@phosphor-icons/react`) as the default icon set, in the **regular** weight unless a design calls for another weight.
+- Don't add new icons from other sets (Heroicons is already in the app; replace those with Phosphor when touching that code).
