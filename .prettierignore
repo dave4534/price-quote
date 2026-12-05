@@ -1,0 +1,4 @@
+dist/
+.data/
+.vercel/
+package-lock.json

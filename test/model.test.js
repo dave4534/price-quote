@@ -44,7 +44,12 @@ describe('totals', () => {
   });
 
   it('caps a discount at the subtotal', () => {
-    expect(totals({items, discountType: 'amount', discount: 1000, vatMode: 'add'})).toMatchObject({discount: 250, net: 0, vat: 0, total: 0});
+    expect(totals({items, discountType: 'amount', discount: 1000, vatMode: 'add'})).toMatchObject({
+      discount: 250,
+      net: 0,
+      vat: 0,
+      total: 0,
+    });
     expect(totals({items, discountType: 'percent', discount: 150})).toMatchObject({discount: 250, net: 0});
   });
 
@@ -63,6 +68,13 @@ describe('totals', () => {
 
   it('treats bad numbers and missing items as zero', () => {
     expect(totals({})).toEqual({subtotal: 0, discount: 0, net: 0, vat: 0, vatRate: 18, total: 0});
-    expect(totals({items: [{qty: 'abc', price: 10}, {qty: 2, price: '5'}]}).subtotal).toBe(10);
+    expect(
+      totals({
+        items: [
+          {qty: 'abc', price: 10},
+          {qty: 2, price: '5'},
+        ],
+      }).subtotal,
+    ).toBe(10);
   });
 });
