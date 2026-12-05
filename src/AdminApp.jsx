@@ -4,8 +4,15 @@ import {Button} from '@astryxdesign/core/Button';
 import {VStack} from '@astryxdesign/core/Layout';
 import {SideNav, SideNavHeading, SideNavItem, SideNavSection} from '@astryxdesign/core/SideNav';
 import {Text} from '@astryxdesign/core/Text';
+import {CodeIcon} from '@phosphor-icons/react/dist/csr/Code';
+import {CreditCardIcon} from '@phosphor-icons/react/dist/csr/CreditCard';
+import {FileTextIcon} from '@phosphor-icons/react/dist/csr/FileText';
+import {FilesIcon} from '@phosphor-icons/react/dist/csr/Files';
+import {GearSixIcon} from '@phosphor-icons/react/dist/csr/GearSix';
+import {IdentificationCardIcon} from '@phosphor-icons/react/dist/csr/IdentificationCard';
+import {NotePencilIcon} from '@phosphor-icons/react/dist/csr/NotePencil';
+import {UsersIcon} from '@phosphor-icons/react/dist/csr/Users';
 import {UsersThreeIcon} from '@phosphor-icons/react/dist/csr/UsersThree';
-import {CodeBracketIcon, Cog6ToothIcon, CreditCardIcon, DocumentDuplicateIcon, DocumentTextIcon, IdentificationIcon, PencilSquareIcon, UsersIcon} from '@heroicons/react/24/outline';
 import {Loading} from './components/ui.jsx';
 import {api, attempt, navigate} from './lib/app.js';
 import {CodeStep, EnrollStep, FirstAdmin, SignIn} from './pages/Auth.jsx';
@@ -26,14 +33,14 @@ const Templates = lazy(() => import('./pages/Templates.jsx'));
 const Users = lazy(() => import('./pages/Users.jsx'));
 
 const NAV = [
-  ['quotes', 'הצעות מחיר', DocumentTextIcon],
-  ['templates', 'תבניות', DocumentDuplicateIcon],
+  ['quotes', 'הצעות מחיר', FileTextIcon],
+  ['templates', 'תבניות', FilesIcon],
   ['contacts', 'אנשי קשר', UsersIcon],
-  ['documents', 'מסמכים לחתימה', PencilSquareIcon],
-  ['cards', 'כרטיס ביקור', IdentificationIcon],
+  ['documents', 'מסמכים לחתימה', NotePencilIcon],
+  ['cards', 'כרטיס ביקור', IdentificationCardIcon],
   ['payments', 'קבלת תשלומים', CreditCardIcon],
-  ['api-docs', 'API ותיעוד', CodeBracketIcon],
-  ['settings', 'הגדרות', Cog6ToothIcon],
+  ['api-docs', 'API ותיעוד', CodeIcon],
+  ['settings', 'הגדרות', GearSixIcon],
 ];
 const ADMIN_NAV = [['users', 'משתמשים', UsersThreeIcon]];
 
