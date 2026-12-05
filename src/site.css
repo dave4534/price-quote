@@ -81,7 +81,7 @@ body { margin: 0; direction: rtl; background: var(--color-background-body); }
 }
 
 /* Avatar with an icon (section title badges): the lightest grey of the theme scale
-   (--color-background-muted) with a border two steps darker (--color-border-emphasized).
+   (--color-background-body) with a border two steps darker on the same scale (--color-border-gray).
    Same sizes as the Astryx Avatar so both read as one family. */
 .avatar-icon {
   display: inline-flex;
@@ -91,8 +91,8 @@ body { margin: 0; direction: rtl; background: var(--color-background-body); }
   inline-size: 2.25rem;
   block-size: 2.25rem;
   border-radius: var(--radius-full);
-  background: var(--color-background-muted);
-  border: var(--border-width) solid var(--color-border-emphasized);
+  background: var(--color-background-body);
+  border: var(--border-width) solid var(--color-border-gray);
 }
 .avatar-icon[data-size='sm'] { inline-size: 1.5rem; block-size: 1.5rem; }
 .avatar-icon[data-size='lg'] { inline-size: 3rem; block-size: 3rem; }
