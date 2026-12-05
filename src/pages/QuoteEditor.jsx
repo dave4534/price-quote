@@ -19,6 +19,8 @@ import {STATUS_COLOR} from './Quotes.jsx';
 const emptyItem = {description: '', details: '', qty: 1, price: 0};
 const blankTemplate = {name: '', title: 'הצעת מחיר', items: [emptyItem], vatMode: 'none', vatRate: 18, requireSignature: true, validityDays: 7};
 
+const fromSettings = (s) => ({...blankTemplate, vatRate: s.vatRate, notes: s.defaultNotes || '', terms: s.defaultTerms || '', paymentTerms: s.defaultPaymentTerms || '', about: s.defaultAbout || '', header: s.pdfHeader || ''});
+
 const Numeric = ({value, onChange, label}) => (
   <TextInput label={label} value={String(value ?? '')} onChange={(v) => /^\d*\.?\d*$/.test(v) && onChange(v)} />
 );
@@ -54,15 +56,16 @@ export default function QuoteEditor({id, isTemplate = false}) {
   const [dialog, setDialog] = useState('');
   const [templateName, setTemplateName] = useState('');
 
-  useEffect(() => {
-    if (isNew && settings.data) {
-      const s = settings.data;
-      setForm({...blankTemplate, vatRate: s.vatRate, notes: s.defaultNotes || '', terms: s.defaultTerms || '', paymentTerms: s.defaultPaymentTerms || '', about: s.defaultAbout || '', header: s.pdfHeader || ''});
-    } else if (record.data) {
-      setForm(record.data);
-    }
+  // Seed the form from what it starts from: settings defaults for a new one, else the saved record.
+  // Re-seeded (and marked clean) whenever a fresh copy loads, e.g. the reload after sending.
+  // Adjusted during render, as React recommends, rather than copied over in an effect.
+  const source = isNew ? settings.data : record.data;
+  const [loaded, setLoaded] = useState(null);
+  if (source && source !== loaded) {
+    setLoaded(source);
+    setForm(isNew ? fromSettings(source) : source);
     setDirty(false);
-  }, [record.data, isNew, isNew && settings.data]);
+  }
 
   // Redraw the preview shortly after typing stops.
   useEffect(() => {

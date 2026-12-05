@@ -32,15 +32,14 @@ export function PublicQuote({token}) {
   const [state, setState] = useState({quote: null, html: '', error: ''});
   const [busy, setBusy] = useState(false);
   const [declining, setDeclining] = useState(false);
-  const load = useCallback(async (countView) => {
-    try {
-      const quote = countView ? await api(`public/quotes/${token}`) : countView;
-      const html = await api(`public/quotes/${token}/html`);
-      setState((s) => ({quote: quote || s.quote, html, error: ''}));
-    } catch (error) {
-      setState({quote: null, html: '', error: error.message});
-    }
-  }, [token]);
+  // State is only set once the responses arrive (promise callbacks), which is what lets the effect below call it.
+  const load = useCallback(
+    (countView) =>
+      (countView ? api(`public/quotes/${token}`) : Promise.resolve(null))
+        .then((quote) => api(`public/quotes/${token}/html`).then((html) => setState((s) => ({quote: quote || s.quote, html, error: ''}))))
+        .catch((error) => setState({quote: null, html: '', error: error.message})),
+    [token],
+  );
   useEffect(() => { load(true); }, [load]);
   const {quote, html, error} = state;
   if (!quote) return <VStack padding={4}><Loading error={error} /></VStack>;
@@ -92,21 +91,27 @@ export function PublicDocument({token}) {
   const [busy, setBusy] = useState(false);
   const headers = password ? {'X-Document-Password': password} : {};
 
-  const loadContent = async (doc, auth) => {
-    setContent(await api(`public/documents/${token}/${doc.kind === 'pdf' ? 'file' : 'html'}`, {headers: auth}));
-  };
-  const load = async (secret) => {
-    const auth = secret ? {'X-Document-Password': secret} : {};
-    try {
-      const doc = await api(`public/documents/${token}`, {headers: auth});
-      setPassword(secret);
-      setState({doc, error: '', locked: false});
-      await loadContent(doc, auth);
-    } catch (error) {
-      setState({doc: null, error: error.status === 401 ? (secret ? 'סיסמה שגויה' : '') : error.message, locked: error.status === 401});
-    }
-  };
-  useEffect(() => { load(''); }, [token]);
+  const loadContent = useCallback(
+    (doc, auth) => api(`public/documents/${token}/${doc.kind === 'pdf' ? 'file' : 'html'}`, {headers: auth}).then(setContent),
+    [token],
+  );
+  // State is only set once the responses arrive (promise callbacks), which is what lets the effect below call it.
+  const load = useCallback(
+    (secret) => {
+      const auth = secret ? {'X-Document-Password': secret} : {};
+      return api(`public/documents/${token}`, {headers: auth})
+        .then((doc) => {
+          setPassword(secret);
+          setState({doc, error: '', locked: false});
+          return loadContent(doc, auth);
+        })
+        .catch((error) => {
+          setState({doc: null, error: error.status === 401 ? (secret ? 'סיסמה שגויה' : '') : error.message, locked: error.status === 401});
+        });
+    },
+    [token, loadContent],
+  );
+  useEffect(() => { load(''); }, [load]);
   const {doc, error, locked} = state;
 
   if (locked) {

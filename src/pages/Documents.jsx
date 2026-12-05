@@ -77,11 +77,12 @@ export default function Documents() {
 }
 
 function FieldMapper({fileId, fields, onChange, disabled}) {
-  const [blob, setBlob] = useState(null);
+  // The loaded file remembers its id, so switching files shows the loader at once (derived, no reset effect).
+  const [file, setFile] = useState({fileId: null, blob: null});
+  const blob = file.fileId === fileId ? file.blob : null;
   const [type, setType] = useState('signature');
   useEffect(() => {
-    setBlob(null);
-    api(`v1/files/${fileId}`).then(setBlob, () => {});
+    api(`v1/files/${fileId}`).then((loaded) => setFile({fileId, blob: loaded}), () => {});
   }, [fileId]);
   const place = (page, x, y) => {
     const w = type === 'signature' ? 0.25 : 0.2;
@@ -122,10 +123,13 @@ export function DocumentEditor({id}) {
   const [dialog, setDialog] = useState('');
   const [password, setPassword] = useState('');
 
-  useEffect(() => {
-    if (record.data) setForm(record.data);
-    else if (isNew) setForm(blank);
-  }, [record.data, isNew]);
+  // Re-seed the form whenever a fresh copy loads (first load, or the reload after sending).
+  // Adjusted during render, as React recommends, rather than copied over in an effect.
+  const [loaded, setLoaded] = useState(null);
+  if (record.data && record.data !== loaded) {
+    setLoaded(record.data);
+    setForm(record.data);
+  }
 
   if (!form) return <Loading error={record.error} />;
   const locked = Boolean(form.signature);

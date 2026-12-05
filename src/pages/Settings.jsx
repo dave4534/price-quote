@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Grid} from '@astryxdesign/core/Grid';
 import {VStack} from '@astryxdesign/core/Layout';
@@ -10,9 +10,12 @@ import {api, attempt, useData} from '../lib/app.js';
 
 export default function Settings() {
   const settings = useData('v1/settings');
-  const [form, setForm] = useState(null);
-  useEffect(() => setForm(settings.data), [settings.data]);
-  if (!form) return <Loading error={settings.error} />;
+  if (!settings.data) return <Loading error={settings.error} />;
+  return <SettingsForm initial={settings.data} />;
+}
+
+function SettingsForm({initial}) {
+  const [form, setForm] = useState(initial);
   const set = (key) => (value) => setForm((f) => ({...f, [key]: value}));
   const field = (key, label, props) => <TextInput label={label} value={String(form[key] ?? '')} onChange={set(key)} {...props} />;
   const area = (key, label) => <TextArea label={label} rows={6} value={form[key] || ''} onChange={set(key)} />;

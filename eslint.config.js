@@ -32,9 +32,10 @@ export default defineConfig([
     rules: {
       // The app has no PropTypes or TypeScript; props are checked by use.
       'react/prop-types': 'off',
-      // Loading data then copying it into form state inside an effect is the app's pattern today.
-      // Kept visible as a warning to clean up over time, not a build blocker.
-      'react-hooks/set-state-in-effect': 'warn',
+      // Effects sync with outside systems only: derive values during render, reset with a `key`,
+      // and seed forms from loaded data in a child or during render, not by setState in an effect.
+      'react-hooks/set-state-in-effect': 'error',
+      'react-hooks/exhaustive-deps': 'error',
     },
   },
   {files: ['api/**', 'lib/**', 'test/**', '*.config.js'], languageOptions: {globals: globals.node}},

@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {CheckboxInput} from '@astryxdesign/core/CheckboxInput';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
@@ -34,22 +34,22 @@ export default function Cards() {
   );
 }
 
+const newCard = (s) => ({name: s.businessName || '', slug: '', tagline: '', about: s.defaultAbout || '', services: '', phone: s.phone || '', whatsapp: s.phone || '', email: s.email || '', website: s.website || '', address: s.address || '', reviewsUrl: '', facebook: '', instagram: '', color: '#0b1636', logoId: s.logoId || '', coverId: '', galleryIds: [], isPrimary: false});
+
 export function CardEditor({id}) {
   const isNew = id === 'new';
   const record = useData(isNew ? null : `v1/cards/${id}`);
   const settings = useData(isNew ? 'v1/settings' : null);
-  const [form, setForm] = useState(null);
+  const initial = record.data || (isNew && settings.data ? newCard(settings.data) : null);
+  if (!initial) return <Loading error={record.error || settings.error} />;
+  // The form starts from the loaded card (or settings defaults for a new one); keyed so it never reuses another card's state.
+  return <CardForm key={id} id={id} isNew={isNew} initial={initial} />;
+}
+
+function CardForm({id, isNew, initial}) {
+  const [form, setForm] = useState(initial);
   const [removing, setRemoving] = useState(false);
 
-  useEffect(() => {
-    if (record.data) setForm(record.data);
-    else if (isNew && settings.data) {
-      const s = settings.data;
-      setForm({name: s.businessName || '', slug: '', tagline: '', about: s.defaultAbout || '', services: '', phone: s.phone || '', whatsapp: s.phone || '', email: s.email || '', website: s.website || '', address: s.address || '', reviewsUrl: '', facebook: '', instagram: '', color: '#0b1636', logoId: s.logoId || '', coverId: '', galleryIds: [], isPrimary: false});
-    }
-  }, [record.data, settings.data, isNew]);
-
-  if (!form) return <Loading error={record.error || settings.error} />;
   const set = (key) => (value) => setForm((f) => ({...f, [key]: value}));
   const field = (key, label, props) => <TextInput label={label} value={form[key] || ''} onChange={set(key)} {...props} />;
 

@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import {Badge} from '@astryxdesign/core/Badge';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -33,40 +33,44 @@ const when = (iso) =>
 
 /** Left-hand panel over a backdrop: the quote itself, and its AI decision history. Internal only. */
 export default function QuotePanel({quote, onClose, onChange}) {
-  const [tab, setTab] = useState('quote');
-  useEffect(() => setTab('quote'), [quote?.id]);
   return (
     <Drawer isOpen={Boolean(quote)} onOpenChange={(open) => !open && onClose()} label="פרטי הצעת המחיר" side="end" width="60vw" padding={0}>
-      {quote && (
-        <Layout
-          header={
-            <VStack gap={3} padding={4}>
-              <DrawerHeader
-                title={`הצעת מחיר #${quote.number}`}
-                subtitle={[quote.customer?.name, quote.title].filter(Boolean).join(' · ')}
-                endContent={<Badge variant={STATUS_COLOR[quote.status]} label={QUOTE_STATUS[quote.status]} />}
-                onOpenChange={onClose}
-              />
-              <TabList value={tab} onChange={setTab} hasDivider>
-                <Tab value="quote" label="הצעת מחיר" />
-                <Tab
-                  value="history"
-                  label="היסטוריית החלטות AI"
-                  endContent={quote.openFlags ? <Badge variant="warning" label={String(quote.openFlags)} /> : null}
-                />
-              </TabList>
-            </VStack>
-          }
-          content={
-            <LayoutContent>
-              <VStack gap={4} padding={4}>
-                {tab === 'quote' ? <QuoteTab quote={quote} /> : <HistoryTab quote={quote} onChange={onChange} />}
-              </VStack>
-            </LayoutContent>
-          }
-        />
-      )}
+      {/* Keyed on the quote, so opening another quote starts again on its first tab. */}
+      {quote && <QuoteDetails key={quote.id} quote={quote} onClose={onClose} onChange={onChange} />}
     </Drawer>
+  );
+}
+
+function QuoteDetails({quote, onClose, onChange}) {
+  const [tab, setTab] = useState('quote');
+  return (
+    <Layout
+      header={
+        <VStack gap={3} padding={4}>
+          <DrawerHeader
+            title={`הצעת מחיר #${quote.number}`}
+            subtitle={[quote.customer?.name, quote.title].filter(Boolean).join(' · ')}
+            endContent={<Badge variant={STATUS_COLOR[quote.status]} label={QUOTE_STATUS[quote.status]} />}
+            onOpenChange={onClose}
+          />
+          <TabList value={tab} onChange={setTab} hasDivider>
+            <Tab value="quote" label="הצעת מחיר" />
+            <Tab
+              value="history"
+              label="היסטוריית החלטות AI"
+              endContent={quote.openFlags ? <Badge variant="warning" label={String(quote.openFlags)} /> : null}
+            />
+          </TabList>
+        </VStack>
+      }
+      content={
+        <LayoutContent>
+          <VStack gap={4} padding={4}>
+            {tab === 'quote' ? <QuoteTab quote={quote} /> : <HistoryTab quote={quote} onChange={onChange} />}
+          </VStack>
+        </LayoutContent>
+      }
+    />
   );
 }
 

@@ -44,22 +44,24 @@ export function navigate(path) {
 }
 
 export function useData(path) {
-  const [state, setState] = useState({data: null, error: ''});
+  // Each result remembers the path it was loaded for, so a new path reads as "loading" right away
+  // (derived during render) instead of being reset by an extra setState inside the effect.
+  const [state, setState] = useState({path, data: null, error: ''});
   const reload = useCallback(
     () =>
       path
         ? api(path).then(
-            (data) => setState({data, error: ''}),
-            (error) => setState({data: null, error: error.message}),
+            (data) => setState({path, data, error: ''}),
+            (error) => setState({path, data: null, error: error.message}),
           )
         : Promise.resolve(),
     [path],
   );
   useEffect(() => {
-    setState({data: null, error: ''});
     reload();
   }, [reload]);
-  return {...state, reload};
+  const current = state.path === path ? state : {data: null, error: ''};
+  return {data: current.data, error: current.error, reload};
 }
 
 export const notify = (message, status = 'success') => window.dispatchEvent(new CustomEvent('notice', {detail: {message, status}}));
