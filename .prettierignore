@@ -11,9 +11,6 @@ CLAUDE.md
 
 # Pending: files with in-flight work elsewhere (account menu thread, Postgres move).
 # They get formatted, and removed from this list, once that work lands on main.
-lib/accounts.js
-lib/auth.js
-lib/router.js
 src/AdminApp.jsx
 src/site.css
 src/components/UserMenu.jsx
