@@ -35,6 +35,12 @@ RULES:
 To remove this block, run `astryx init --remove-agents`, which removes it from the agent files at the project root and in the folder you run it in; from any other file it leaves, delete everything from ASTRYX:START to ASTRYX:END.
 <!-- ASTRYX:END -->
 
+## Decisions and language
+
+- Read `GLOSSARY.md` and use its terms (Business, Quote, Contact, ...) in code, UI copy and messages.
+- Before changing storage, tenancy, hosting or anything else structural, read `docs/adr/`. Don't undo a recorded decision silently: write a new ADR that replaces it.
+- Record a new decision as an ADR when it is hard to reverse, surprising without context, and the result of a real trade-off.
+
 ## Icons
 
 - Use Phosphor icons (`@phosphor-icons/react`) as the default icon set, in the **regular** weight unless a design calls for another weight.
