@@ -1,7 +1,7 @@
 // Sign-in flow: shared password -> first admin -> invite -> password -> authenticator 2FA.
 // Google sign-in needs Google itself, so only its "not set up" answer is covered here.
 import {createHmac} from 'node:crypto';
-import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
+import {afterAll, afterEach, beforeAll, describe, expect, it, vi} from 'vitest';
 import {checkTotp} from '../lib/auth.js';
 import {client, startServer} from './http.js';
 
@@ -155,5 +155,29 @@ describe('sign-in flow', () => {
 
   it('Google sign-in answers 404 when it is not set up', async () => {
     expect((await browser.get('auth/google')).status).toBe(404);
+  });
+});
+
+describe('open access for test copies', () => {
+  const saved = {...process.env};
+  afterEach(() => {
+    process.env.OPEN_ACCESS = saved.OPEN_ACCESS;
+    process.env.VERCEL = saved.VERCEL;
+    process.env.VERCEL_ENV = saved.VERCEL_ENV;
+    for (const k of ['OPEN_ACCESS', 'VERCEL', 'VERCEL_ENV']) if (saved[k] === undefined) delete process.env[k];
+  });
+
+  it('signs everyone in on a preview with OPEN_ACCESS=1, never in production', async () => {
+    const {resolveAuth} = await import('../lib/auth.js');
+    const req = {headers: {}};
+    process.env.OPEN_ACCESS = '1';
+    process.env.VERCEL = '1';
+    process.env.VERCEL_ENV = 'preview';
+    expect(resolveAuth(req, [])?.user.role).toBe('admin');
+    process.env.VERCEL_ENV = 'production';
+    expect(resolveAuth(req, [])).toBeNull();
+    delete process.env.OPEN_ACCESS;
+    process.env.VERCEL_ENV = 'preview';
+    expect(resolveAuth(req, [])).toBeNull();
   });
 });
