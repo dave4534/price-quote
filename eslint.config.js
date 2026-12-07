@@ -38,6 +38,6 @@ export default defineConfig([
       'react-hooks/exhaustive-deps': 'error',
     },
   },
-  {files: ['api/**', 'lib/**', 'test/**', '*.config.js'], languageOptions: {globals: globals.node}},
+  {files: ['api/**', 'lib/**', 'scripts/**', 'test/**', '*.config.js'], languageOptions: {globals: globals.node}},
   {files: ['shared/**'], languageOptions: {globals: {...globals.node, ...globals.browser}}},
 ]);

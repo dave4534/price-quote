@@ -70,8 +70,22 @@ describe('cleaners', () => {
   });
 
   it('keeps only valid ids in id lists and limits their count', () => {
-    expect(pick(shapes.quote, {imageIds: ['a', 'bad id', 'b', 'c', 'd']}).imageIds).toEqual(['a', 'b', 'c']);
+    expect(pick(shapes.quote, {imageIds: ['a', 'bad id', 'b', 'c', 'd']}).imageIds).toEqual(['a', 'b', 'c', 'd']);
+    expect(pick(shapes.quote, {imageIds: Array.from({length: 60}, (_, i) => `img${i}`)}).imageIds).toHaveLength(50);
     expect(pick(shapes.quote, {imageIds: 'a'}).imageIds).toEqual([]);
+  });
+
+  it('keeps sections with a known kind, a safe id and bounded text', () => {
+    const {sections} = pick(shapes.template, {
+      sections: [
+        {id: 'notes', kind: 'notes', title: 'הערות'},
+        {id: 'x y', kind: 'weird', title: 'א'.repeat(300), body: 'b', extra: 1},
+      ],
+    });
+    expect(sections).toEqual([
+      {id: 'notes', kind: 'notes', title: 'הערות', body: ''},
+      {id: '', kind: 'text', title: 'א'.repeat(200), body: 'b'},
+    ]);
   });
 
   it('accepts only http(s) urls without quotes or spaces', () => {

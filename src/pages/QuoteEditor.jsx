@@ -2,30 +2,24 @@ import React, {useEffect, useState} from 'react';
 import {Badge} from '@astryxdesign/core/Badge';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Button} from '@astryxdesign/core/Button';
-import {CheckboxInput} from '@astryxdesign/core/CheckboxInput';
 import {DateInput} from '@astryxdesign/core/DateInput';
-import {Divider} from '@astryxdesign/core/Divider';
 import {Grid} from '@astryxdesign/core/Grid';
 import {HStack, VStack} from '@astryxdesign/core/Layout';
 import {Selector} from '@astryxdesign/core/Selector';
-import {Heading, Text} from '@astryxdesign/core/Text';
-import {TextArea} from '@astryxdesign/core/TextArea';
+import {Switch} from '@astryxdesign/core/Switch';
+import {Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
-import {formatDate, money, QUOTE_STATUS, totals, VAT_MODES, whatsappLink} from '../../shared/model.js';
-import {Confirm, HtmlPreview, ImageField, Loading, Modal, PageHeader, Panel} from '../components/ui.jsx';
+import {formatDate, QUOTE_STATUS, quoteSections, whatsappLink} from '../../shared/model.js';
+import {Confirm, HtmlPreview, Loading, Modal, PageHeader, Panel} from '../components/ui.jsx';
 import {api, attempt, copy, download, navigate, useData} from '../lib/app.js';
+import {emptyItem, QuoteSections} from './QuoteSections.jsx';
 import {STATUS_COLOR} from './Quotes.jsx';
-import {CalculatorIcon} from '@phosphor-icons/react/dist/csr/Calculator';
 import {FileTextIcon} from '@phosphor-icons/react/dist/csr/FileText';
-import {ReceiptIcon} from '@phosphor-icons/react/dist/csr/Receipt';
-import {ScrollIcon} from '@phosphor-icons/react/dist/csr/Scroll';
-import {SignatureIcon} from '@phosphor-icons/react/dist/csr/Signature';
 import {UserIcon} from '@phosphor-icons/react/dist/csr/User';
 
-const emptyItem = {description: '', details: '', qty: 1, price: 0};
 const blankTemplate = {
   name: '',
-  title: 'הצעת מחיר',
+  title: '',
   items: [emptyItem],
   vatMode: 'none',
   vatRate: 18,
@@ -33,15 +27,17 @@ const blankTemplate = {
   validityDays: 7,
 };
 
+// Payment terms, about and the top line are no longer on the form (Tik-Tok has none of them);
+// quotes that already hold them keep them, as sections of their own.
 const fromSettings = (s) => ({
   ...blankTemplate,
   vatRate: s.vatRate,
   notes: s.defaultNotes || '',
   terms: s.defaultTerms || '',
-  paymentTerms: s.defaultPaymentTerms || '',
-  about: s.defaultAbout || '',
-  header: s.pdfHeader || '',
 });
+
+/** The form always works on an explicit section list, so moving and renaming have something to change. */
+const withSections = (record) => ({...record, sections: quoteSections(record)});
 
 const Numeric = ({value, onChange, label}) => (
   <TextInput label={label} value={String(value ?? '')} onChange={(v) => /^\d*\.?\d*$/.test(v) && onChange(v)} />
@@ -105,7 +101,7 @@ export default function QuoteEditor({id, isTemplate = false}) {
   const [loaded, setLoaded] = useState(null);
   if (source && source !== loaded) {
     setLoaded(source);
-    setForm(isNew ? fromSettings(source) : source);
+    setForm(withSections(isNew ? fromSettings(source) : source));
     setDirty(false);
   }
 
@@ -139,17 +135,6 @@ export default function QuoteEditor({id, isTemplate = false}) {
     setDirty(true);
   };
   const setCustomer = (key, value) => set('customer', {...form.customer, [key]: value});
-  const setItem = (index, key, value) =>
-    set(
-      'items',
-      form.items.map((item, i) => (i === index ? {...item, [key]: value} : item)),
-    );
-  const moveItem = (index) => {
-    const items = [...form.items];
-    [items[index - 1], items[index]] = [items[index], items[index - 1]];
-    set('items', items);
-  };
-  const sum = totals(form);
   const listPath = isTemplate ? '/templates' : '/quotes';
 
   const save = async () => {
@@ -164,7 +149,7 @@ export default function QuoteEditor({id, isTemplate = false}) {
     if (!saved) return false;
     setDirty(false);
     if (isNew) navigate(`/${kind}/${saved.id}`);
-    else setForm(saved);
+    else setForm(withSections(saved));
     return saved;
   };
   const saveIfNeeded = async () => (dirty && !locked ? save() : form);
@@ -243,7 +228,6 @@ export default function QuoteEditor({id, isTemplate = false}) {
               <Grid columns={{minWidth: 220}} gap={3}>
                 {isTemplate && <TextInput label="שם התבנית" value={form.name || ''} onChange={(v) => set('name', v)} isRequired />}
                 <TextInput label="כותרת ההצעה" value={form.title || ''} onChange={(v) => set('title', v)} />
-                <TextInput label="שורה עליונה (למשל בס״ד)" value={form.header || ''} onChange={(v) => set('header', v)} />
                 <Numeric label="תוקף בימים" value={form.validityDays} onChange={(v) => set('validityDays', v)} />
                 {!isTemplate && (
                   <>
@@ -272,6 +256,7 @@ export default function QuoteEditor({id, isTemplate = false}) {
                   </>
                 )}
               </Grid>
+              <Switch label="הלקוח חותם דיגיטלית" value={form.requireSignature !== false} onChange={(v) => set('requireSignature', v)} />
             </Panel>
 
             {!isTemplate && (
@@ -295,104 +280,11 @@ export default function QuoteEditor({id, isTemplate = false}) {
               </Panel>
             )}
 
-            <Panel title="שירותים ומחירים" icon={ReceiptIcon}>
-              {form.items.map((item, i) => (
-                <VStack key={i} gap={2}>
-                  <TextArea
-                    label={`תיאור שירות ${i + 1}`}
-                    rows={2}
-                    value={item.description}
-                    onChange={(v) => setItem(i, 'description', v)}
-                  />
-                  <TextArea label="הערות והבהרות לשורה" rows={3} value={item.details} onChange={(v) => setItem(i, 'details', v)} />
-                  <HStack gap={2} wrap="wrap" vAlign="end">
-                    <Numeric label="כמות" value={item.qty} onChange={(v) => setItem(i, 'qty', v)} />
-                    <Numeric label="מחיר" value={item.price} onChange={(v) => setItem(i, 'price', v)} />
-                    <Text weight="semibold">{money((Number(item.qty) || 0) * (Number(item.price) || 0))}</Text>
-                    {i > 0 && <Button label="העלאה" size="sm" variant="ghost" onClick={() => moveItem(i)} />}
-                    <Button
-                      label="הסרת שורה"
-                      size="sm"
-                      variant="ghost"
-                      onClick={() =>
-                        set(
-                          'items',
-                          form.items.filter((_, n) => n !== i),
-                        )
-                      }
-                    />
-                  </HStack>
-                  <Divider />
-                </VStack>
-              ))}
-              <HStack>
-                <Button label="הוספת שורה" onClick={() => set('items', [...form.items, {...emptyItem}])} />
-              </HStack>
-              <Grid columns={{minWidth: 200}} gap={3}>
-                <Selector
-                  label="מע״מ"
-                  value={form.vatMode || 'none'}
-                  onChange={(v) => set('vatMode', v)}
-                  options={Object.entries(VAT_MODES).map(([value, label]) => ({value, label}))}
-                />
-                <Numeric label="שיעור מע״מ %" value={form.vatRate} onChange={(v) => set('vatRate', v)} />
-                <Numeric label="הנחה" value={form.discount || ''} onChange={(v) => set('discount', v)} />
-                <Selector
-                  label="סוג הנחה"
-                  value={form.discountType || 'amount'}
-                  onChange={(v) => set('discountType', v)}
-                  options={[
-                    {value: 'amount', label: 'בשקלים'},
-                    {value: 'percent', label: 'באחוזים'},
-                  ]}
-                />
-              </Grid>
-            </Panel>
-
-            <Panel title="הערות ותנאים" icon={ScrollIcon}>
-              <TextArea label="הערות" rows={5} value={form.notes || ''} onChange={(v) => set('notes', v)} />
-              <TextArea label="תנאים ומידע חשוב" rows={8} value={form.terms || ''} onChange={(v) => set('terms', v)} />
-              <TextArea label="תנאי תשלום" rows={5} value={form.paymentTerms || ''} onChange={(v) => set('paymentTerms', v)} />
-              <TextArea label="אודות העסק" rows={5} value={form.about || ''} onChange={(v) => set('about', v)} />
-            </Panel>
-
-            <Panel title="תמונות וחתימה" icon={SignatureIcon}>
-              <ImageField label="תמונות להצעה (עד 3)" max={3} value={form.imageIds} onChange={(v) => set('imageIds', v)} />
-              <CheckboxInput
-                label="הלקוח חותם דיגיטלית"
-                value={form.requireSignature !== false}
-                onChange={(v) => set('requireSignature', v)}
-              />
-            </Panel>
+            <QuoteSections form={form} set={set} locked={locked} />
           </VStack>
         </fieldset>
 
-        <VStack gap={3}>
-          <Panel title="סיכום" icon={CalculatorIcon}>
-            {sum.discount > 0 && (
-              <HStack justify="between">
-                <Text>הנחה</Text>
-                <Text>{money(-sum.discount)}</Text>
-              </HStack>
-            )}
-            <HStack justify="between">
-              <Text>לפני מע״מ</Text>
-              <Text>{money(form.vatMode === 'included' ? sum.total - sum.vat : sum.net)}</Text>
-            </HStack>
-            {form.vatMode !== 'none' && (
-              <HStack justify="between">
-                <Text>מע״מ {sum.vatRate}%</Text>
-                <Text>{money(sum.vat)}</Text>
-              </HStack>
-            )}
-            <Divider />
-            <HStack justify="between">
-              <Heading level={3}>סה״כ</Heading>
-              <Heading level={3}>{money(sum.total)}</Heading>
-            </HStack>
-          </Panel>
-          {preview ? <HtmlPreview title="תצוגה מקדימה של ה־PDF" html={preview} /> : <Loading />}
-        </VStack>
+        <VStack gap={3}>{preview ? <HtmlPreview title="תצוגה מקדימה של ה־PDF" html={preview} /> : <Loading />}</VStack>
       </div>
 
       {dialog === 'send' && (

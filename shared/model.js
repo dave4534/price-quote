@@ -63,3 +63,41 @@ export function whatsappNumber(phone) {
 }
 
 export const whatsappLink = (phone, text) => `https://wa.me/${whatsappNumber(phone)}?text=${encodeURIComponent(text)}`;
+
+// ---- Sections: the parts of a quote, in the order the customer reads them ----------------
+// Notes, terms, payment terms and about keep their text in their own fields (the API and
+// older quotes use them); a custom section keeps its text in `body`.
+
+export const SECTION_TITLES = {
+  items: '',
+  notes: 'הערות',
+  terms: 'תנאים ומידע חשוב',
+  paymentTerms: 'תנאי תשלום',
+  about: 'קצת עלינו',
+  images: 'תמונות רלוונטיות להצעת המחיר',
+  text: 'סעיף חדש',
+};
+
+export const TEXT_FIELDS = ['notes', 'terms', 'paymentTerms', 'about'];
+const BUILT_IN = ['items', 'images', ...TEXT_FIELDS];
+
+/** The sections a quote shows: its own list, or the order every quote had before sections. */
+export function quoteSections(quote = {}) {
+  const saved = Array.isArray(quote.sections) ? quote.sections.filter((s) => s && s.kind) : [];
+  if (!saved.length) {
+    const kinds = ['items', 'notes', 'terms', ...['paymentTerms', 'about'].filter((k) => String(quote[k] ?? '').trim()), 'images'];
+    return kinds.map((kind) => ({id: kind, kind, title: kind === 'about' ? '' : SECTION_TITLES[kind], body: ''}));
+  }
+  const seen = new Set();
+  const list = saved.filter((s) => {
+    if (!BUILT_IN.includes(s.kind)) return s.kind === 'text';
+    if (seen.has(s.kind)) return false;
+    seen.add(s.kind);
+    return true;
+  });
+  if (!seen.has('items')) list.unshift({id: 'items', kind: 'items', title: '', body: ''});
+  return list;
+}
+
+/** A section's text, wherever it is kept. */
+export const sectionText = (quote, section) => (TEXT_FIELDS.includes(section.kind) ? (quote[section.kind] ?? '') : (section.body ?? ''));
