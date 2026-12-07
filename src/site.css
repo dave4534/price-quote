@@ -10,13 +10,21 @@ body { margin: 0; direction: rtl; background: var(--color-background-body); }
    scroll wrapper that made a 48px horizontal scroll on every table. */
 .scroll-x > .astryx-table-scroll-wrapper { margin-inline: 0; width: auto; }
 .plain { border: 0; margin: 0; padding: 0; min-width: 0; }
-.editor { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--spacing-4); align-items: start; }
-@media (max-width: 1100px) { .editor { grid-template-columns: minmax(0, 1fr); } }
-.preview { width: 100%; min-height: 24rem; border: 1px solid var(--color-border); border-radius: var(--radius-container); background: var(--color-background-surface); }
+/* Quote form and its preview side by side; the bar between them (52px) drags to resize both. */
+.editor { display: grid; grid-template-columns: minmax(0, var(--editor-split, 50%)) 52px minmax(0, 1fr); align-items: start; }
+.splitter { position: sticky; top: 0; align-self: stretch; display: flex; justify-content: center; cursor: col-resize; touch-action: none; outline: none; }
+.splitter::after { content: ''; width: 4px; min-height: 100%; border-radius: var(--radius-element); background: var(--color-border); transition: background 0.15s; }
+.splitter:hover::after, .splitter:focus-visible::after, .splitter[data-dragging='true']::after { background: var(--color-accent); }
+.editor[data-dragging='true'] { user-select: none; }
+.editor[data-dragging='true'] .preview { pointer-events: none; }
+@media (max-width: 1100px) { .editor { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-4); } .splitter { display: none; } }
+/* Text boxes grow with their text: one scroll, the page's. */
+.editor textarea { field-sizing: content; min-height: 2lh; resize: none; overflow: hidden; }
+.preview { display: block; width: 100%; min-height: 24rem; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-container); background: var(--color-background-surface); }
 .thumb { width: 7rem; height: 5rem; object-fit: contain; border: 1px solid var(--color-border); border-radius: var(--radius-element); }
 .pre { white-space: pre-line; }
 /* The rich text surface of a quote section (contentEditable: Astryx has no rich text input). */
-.richtext { min-height: 8rem; max-height: 32rem; overflow-y: auto; padding: var(--spacing-3); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; color: var(--color-text-primary); background: var(--color-background-surface); border: 1px solid var(--color-border); border-radius: var(--radius-element); outline: none; }
+.richtext { min-height: 8rem; padding: var(--spacing-3); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; color: var(--color-text-primary); background: var(--color-background-surface); border: 1px solid var(--color-border); border-radius: var(--radius-element); outline: none; }
 .richtext:focus { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); }
 .richtext[contenteditable='false'] { color: var(--color-text-secondary); }
 .richtext p, .richtext ul, .richtext ol { margin: 0; }

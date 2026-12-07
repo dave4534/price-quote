@@ -144,11 +144,18 @@ export function ImageField({label, value, onChange, max = 1, source = (id) => `/
   );
 }
 
-/** Self-contained printed page, sized to its content. */
+/** Self-contained printed page, sized to its content so the page scrolls, never the frame. */
 export function HtmlPreview({html, title}) {
-  const resize = (event) => {
+  const fit = (event) => {
     const frame = event.target;
-    frame.style.height = `${frame.contentDocument.documentElement.scrollHeight}px`;
+    const doc = frame.contentDocument;
+    if (!doc) return;
+    const measure = () => {
+      frame.style.height = `${doc.documentElement.scrollHeight}px`;
+    };
+    measure();
+    // Fonts and photos arrive after load and change the height.
+    new ResizeObserver(measure).observe(doc.body);
   };
-  return <iframe className="preview" title={title} srcDoc={html} sandbox="allow-same-origin allow-popups" onLoad={resize} />;
+  return <iframe className="preview" title={title} srcDoc={html} scrolling="no" sandbox="allow-same-origin allow-popups" onLoad={fit} />;
 }

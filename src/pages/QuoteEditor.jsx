@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {Badge} from '@astryxdesign/core/Badge';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Button} from '@astryxdesign/core/Button';
@@ -80,6 +80,45 @@ function SendDialog({quote, onClose}) {
   );
 }
 
+const SPLIT_MIN = 25;
+const SPLIT_MAX = 75;
+const clampSplit = (value) => Math.min(SPLIT_MAX, Math.max(SPLIT_MIN, value));
+
+/** The form's share of the editor width, in percent, set by dragging the bar and remembered. */
+function useSplit(ref) {
+  const [value, setValue] = useState(() => clampSplit(Number(localStorage.getItem('editorSplit')) || 50));
+  const [isDragging, setDragging] = useState(false);
+  const save = (next) => {
+    const clamped = clampSplit(next);
+    setValue(clamped);
+    localStorage.setItem('editorSplit', String(clamped));
+  };
+  // Right to left: the form is the right-hand column, so its width runs from the pointer to the right edge.
+  const fromPointer = (event) => {
+    const rect = ref.current.getBoundingClientRect();
+    save(((rect.right - event.clientX - 26) / rect.width) * 100);
+  };
+  const handlers = {
+    onPointerDown: (event) => {
+      event.currentTarget.setPointerCapture(event.pointerId);
+      setDragging(true);
+    },
+    onPointerMove: (event) => isDragging && fromPointer(event),
+    onPointerUp: () => setDragging(false),
+    onPointerCancel: () => setDragging(false),
+    onKeyDown: (event) => {
+      if (event.key === 'ArrowLeft') save(value + 2);
+      else if (event.key === 'ArrowRight') save(value - 2);
+      else if (event.key === 'Home') save(SPLIT_MIN);
+      else if (event.key === 'End') save(SPLIT_MAX);
+      else return;
+      event.preventDefault();
+    },
+    onDoubleClick: () => save(50),
+  };
+  return {value, isDragging, handlers};
+}
+
 /** Edits a quote, or a template when `isTemplate` is set. */
 export default function QuoteEditor({id, isTemplate = false}) {
   const kind = isTemplate ? 'templates' : 'quotes';
@@ -93,6 +132,8 @@ export default function QuoteEditor({id, isTemplate = false}) {
   const [preview, setPreview] = useState('');
   const [dialog, setDialog] = useState('');
   const [templateName, setTemplateName] = useState('');
+  const editorRef = useRef(null);
+  const split = useSplit(editorRef);
 
   // Seed the form from what it starts from: settings defaults for a new one, else the saved record.
   // Re-seeded (and marked clean) whenever a fresh copy loads, e.g. the reload after sending.
@@ -110,7 +151,7 @@ export default function QuoteEditor({id, isTemplate = false}) {
     if (!form) return undefined;
     let live = true;
     const timer = setTimeout(() => {
-      api('v1/preview/quote', {method: 'POST', body: form}).then(
+      api('v1/preview/quote', {method: 'POST', body: {...form, cards: true}}).then(
         (html) => live && setPreview(html),
         () => {},
       );
@@ -221,7 +262,7 @@ export default function QuoteEditor({id, isTemplate = false}) {
         />
       )}
 
-      <div className="editor">
+      <div className="editor" ref={editorRef} style={{'--editor-split': `${split.value}%`}} data-dragging={split.isDragging}>
         <fieldset className="plain" disabled={locked}>
           <VStack gap={4}>
             <Panel title="פרטי ההצעה" icon={FileTextIcon}>
@@ -283,6 +324,20 @@ export default function QuoteEditor({id, isTemplate = false}) {
             <QuoteSections form={form} set={set} locked={locked} />
           </VStack>
         </fieldset>
+
+        {/* The bar between the form and the preview: drag it, or focus it and use the arrow keys. */}
+        <div
+          className="splitter"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="רוחב הטופס והתצוגה המקדימה"
+          aria-valuemin={SPLIT_MIN}
+          aria-valuemax={SPLIT_MAX}
+          aria-valuenow={Math.round(split.value)}
+          tabIndex={0}
+          data-dragging={split.isDragging}
+          {...split.handlers}
+        />
 
         <VStack gap={3}>{preview ? <HtmlPreview title="תצוגה מקדימה של ה־PDF" html={preview} /> : <Loading />}</VStack>
       </div>

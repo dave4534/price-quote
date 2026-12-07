@@ -100,7 +100,7 @@ export default function Admin({section, id}) {
   );
   return (
     <AppShell height="auto" variant="wash" contentPadding={6} sideNav={nav}>
-      <PageColumn maxWidth="84rem"><Suspense fallback={<Loading />}><Screen section={current} id={id} me={me.user} /></Suspense></PageColumn>
+      <PageColumn maxWidth={id && (current === 'quotes' || current === 'templates') ? '100%' : '84rem'}><Suspense fallback={<Loading />}><Screen section={current} id={id} me={me.user} /></Suspense></PageColumn>
     </AppShell>
   );
 }
