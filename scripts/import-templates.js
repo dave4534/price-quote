@@ -3,6 +3,9 @@
 //
 //   API_KEY=... node scripts/import-templates.js <templates.json> <base url>
 //
+// For a preview behind Vercel's Deployment Protection, run it under `vercel env run`, which
+// supplies VERCEL_OIDC_TOKEN; it is sent as the trusted-sources header.
+//
 // Each entry: {name, title, items, vatMode, vatRate, notes, terms, images: [paths relative to the file]}.
 // Images are uploaded first and the template keeps their ids. Running it twice adds the templates twice.
 import {readFile} from 'node:fs/promises';
@@ -16,7 +19,11 @@ if (!file || !base || !key) {
 }
 
 const api = async (route, init = {}) => {
-  const res = await fetch(new URL(`/api/v1/${route}`, base), {...init, headers: {authorization: `Bearer ${key}`, ...init.headers}});
+  const oidc = process.env.VERCEL_OIDC_TOKEN ? {'x-vercel-trusted-oidc-idp-token': process.env.VERCEL_OIDC_TOKEN} : {};
+  const res = await fetch(new URL(`/api/v1/${route}`, base), {
+    ...init,
+    headers: {authorization: `Bearer ${key}`, ...oidc, ...init.headers},
+  });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(`${init.method || 'GET'} ${route}: ${res.status} ${body.error || ''}`);
   return body.data;
