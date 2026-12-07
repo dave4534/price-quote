@@ -151,7 +151,7 @@ export default function QuoteEditor({id, isTemplate = false}) {
     if (!form) return undefined;
     let live = true;
     const timer = setTimeout(() => {
-      api('v1/preview/quote', {method: 'POST', body: {...form, cards: true}}).then(
+      api('v1/preview/quote', {method: 'POST', body: form}).then(
         (html) => live && setPreview(html),
         () => {},
       );
